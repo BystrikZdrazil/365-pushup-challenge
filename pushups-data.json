@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T18:25:35.676Z",
+  "updatedAt": "2027-01-01T19:19:54.646Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
@@ -11,6 +11,11 @@
       "id": "u_5eyle2jw5x",
       "name": "Krištof",
       "color": "#3b82f6"
+    },
+    {
+      "id": "u_9q9lo41cwm",
+      "name": "Filip",
+      "color": "#10b981"
     }
   ],
   "completions": {
