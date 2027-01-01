@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>365 Push-Up Challenge</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar for horizontal pill bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Subtle pop animation for day toggles */
+    @keyframes popIn {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.18s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20">
+            <!-- Dumbbell / Push-up Icon -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">365 Push-Up Challenge</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Day # = Daily Push-Up Goal</p>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2">
+          <button id="btnManageFriends" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Friends</span>
+          </button>
+
+          <button id="btnDataSync" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            <span class="hidden sm:inline">Data / Sync</span>
+            <span class="sm:hidden">Sync</span>
+          </button>
+
+          <button id="btnThemeToggle" aria-label="Toggle dark mode" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Bar: Group vs Individual Pills + View Mode Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 pt-1">
+        <!-- User Switcher Pills -->
+        <div id="userTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Month vs Year Overview Toggle -->
+        <div class="inline-flex self-start sm:self-auto p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
+          <button id="btnViewMonth" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">Month Calendar</button>
+          <button id="btnViewYear" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">Full Year</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Top Context Section: Leaderboard (Group View) OR Personal Stats (Individual View) -->
+    <section id="statsSection"></section>
+
+    <!-- Calendar Controls Bar -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Month/Year Navigation -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="monthNavControls" class="flex items-center gap-1.5">
+            <button id="btnPrevMonth" aria-label="Previous Month" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <select id="selectMonth" aria-label="Select Month" class="px-3 py-2 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <!-- Populated dynamically -->
+            </select>
+            <button id="btnNextMonth" aria-label="Next Month" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <select id="selectYear" aria-label="Select Year" class="px-3 py-2 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <!-- Populated dynamically -->
+          </select>
+
+          <button id="btnToday" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Today
+          </button>
+        </div>
+
+        <!-- Right: Helpful Hint -->
+        <div id="calendarHint" class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Calendar / Year Grid Container -->
+      <div id="calendarContainer" class="p-3 sm:p-5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Day Detail Modal (Group View) -->
+  <div id="modalDayDetail" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden animate-pop">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="dayDetailTitle" class="text-lg font-bold">January 1, 2027</h3>
+          <p id="dayDetailSubtitle" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">Day 1 of 365 &bull; Goal: 1 push-up</p>
+        </div>
+        <button data-close-modal="modalDayDetail" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="dayDetailList" class="p-5 space-y-2.5 max-h-[60vh] overflow-y-auto">
+        <!-- Friend toggles populated dynamically -->
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button data-close-modal="modalDayDetail" class="px-4 py-2 text-sm font-semibold rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Manage Friends Modal (CRUD + Custom Colors) -->
+  <div id="modalManageFriends" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg overflow-hidden animate-pop flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-bold">Manage Friends</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Add, edit, or customize colors for your challenge group.</p>
+        </div>
+        <button data-close-modal="modalManageFriends" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto">
+        <!-- Add / Edit Friend Form -->
+        <form id="friendForm" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h4 id="friendFormTitle" class="text-sm font-bold">Add New Friend</h4>
+            <button type="button" id="btnCancelEditFriend" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Cancel Edit</button>
+          </div>
+          <input type="hidden" id="editFriendId" value="" />
+
+          <div>
+            <label for="friendNameInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Name</label>
+            <input type="text" id="friendNameInput" required maxlength="24" placeholder="e.g., Jordan" class="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Choose Color</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="colorSwatches" class="flex flex-wrap items-center gap-1.5">
+                <!-- Swatches injected via JS -->
+              </div>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 cursor-pointer text-xs font-medium">
+                <input type="color" id="friendColorInput" value="#3B82F6" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0" />
+                <span>Custom</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" id="btnSubmitFriend" class="w-full py-2.5 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+            Add Friend
+          </button>
+        </form>
+
+        <!-- Existing Friends List -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Current Friends</h4>
+          <div id="friendsManageList" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Data / Sync Modal -->
+  <div id="modalDataSync" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg overflow-hidden animate-pop flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-bold">Data &amp; Sync</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Backup, restore, or share progress with friends on GitHub Pages.</p>
+        </div>
+        <button data-close-modal="modalDataSync" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto">
+        <!-- JSON File Backup -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 space-y-3">
+          <h4 class="text-sm font-bold">JSON Backup</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Download a backup file or import one to sync across devices.</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnExportJson" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Export .json
+            </button>
+            <label class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              Import .json
+              <input type="file" id="inputImportJson" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Share Link / Code -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 space-y-3">
+          <h4 class="text-sm font-bold">Share Snapshot with Friends</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Copy a shareable link or paste a friend's share code to load their progress.</p>
+          <div class="flex gap-2">
+            <button id="btnCopyShareLink" class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              Copy Share Link
+            </button>
+            <button id="btnCopyShareCode" class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Copy Share Code
+            </button>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <input type="text" id="inputShareCode" placeholder="Paste share code here..." class="flex-1 px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btnLoadShareCode" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 hover:opacity-90 transition shrink-0">
+              Load
+            </button>
+          </div>
+        </div>
+
+        <!-- Danger Zone: Reset / Clear -->
+        <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 space-y-3">
+          <h4 class="text-sm font-bold text-rose-700 dark:text-rose-400">Reset Options</h4>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnResetDemo" class="flex-1 px-3 py-2 text-xs font-semibold rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
+              Reset Demo Data
+            </button>
+            <button id="btnClearAll" class="flex-1 px-3 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition">
+              Clear All Data
+            </button>
+          </div>
+          <div id="resetConfirmBox" class="hidden p-3 rounded-xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 flex items-center justify-between gap-2">
+            <span id="resetConfirmText" class="text-xs font-semibold text-rose-700 dark:text-rose-300">Are you sure?</span>
+            <div class="flex gap-1.5 shrink-0">
+              <button id="btnCancelReset" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800">Cancel</button>
+              <button id="btnConfirmReset" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-600 text-white">Confirm</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-lg flex items-center gap-2">
+      <span id="toastMessage">Saved!</span>
+    </div>
+  </div>
+
+  <!-- Hidden textarea for reliable clipboard copy -->
+  <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== CONSTANTS & CONFIGURATION ====================
+      const STORAGE_KEY = 'pushup_challenge_365_v1';
+      const THEME_KEY = 'pushup_challenge_365_theme';
+
+      const MONTH_NAMES = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const MONTH_SHORT = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ];
+      const WEEKDAYS_MON = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const COLOR_SWATCHES = [
+        '#3B82F6', // Blue
+        '#EC4899', // Pink
+        '#10B981', // Emerald
+        '#F59E0B', // Amber
+        '#8B5CF6', // Violet
+        '#EF4444', // Red
+        '#06B6D4', // Cyan
+        '#F97316', // Orange
+        '#84CC16', // Lime
+        '#6366F1', // Indigo
+      ];
+
+      // ==================== STATE ====================
+      let state = {
+        friends: [],
+        // logs structure: { "2027-01-01": ["friendId1", "friendId2"] }
+        logs: {},
+      };
+
+      // UI State
+      let ui = {
+        activeTab: 'group', // 'group' or friendId
+        viewMode: 'month',  // 'month' or 'year'
+        year: 2027,
+        month: 0,           // 0 = January
+        selectedDateKey: null,
+        pendingDeleteFriendId: null,
+        pendingResetAction: null,
+      };
+
+      // ==================== DATE & MATH HELPERS ====================
+      function isLeapYear(year) {
+        return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+      }
+
+      function getDaysInYear(year) {
+        return isLeapYear(year) ? 366 : 365;
+      }
+
+      function getDaysInMonth(year, monthIndex) {
+        return new Date(year, monthIndex + 1, 0).getDate();
+      }
+
+      /**
+       * Returns 1-based Day of Year (1 to 365/366) using UTC to avoid DST drift.
+       */
+      function getDayOfYear(year, monthIndex, day) {
+        const start = Date.UTC(year, 0, 1);
+        const current = Date.UTC(year, monthIndex, day);
+        return Math.floor((current - start) / 86400000) + 1;
+      }
+
+      function formatDateKey(year, monthIndex, day) {
+        const m = String(monthIndex + 1).padStart(2, '0');
+        const d = String(day).padStart(2, '0');
+        return `${year}-${m}-${d}`;
+      }
+
+      function parseDateKey(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        return { year: y, monthIndex: m - 1, day: d };
+      }
+
+      /**
+       * Returns Monday-based weekday index (0 = Mon, ..., 6 = Sun)
+       */
+      function getMondayStartDayOfWeek(year, monthIndex, day) {
+        const jsDay = new Date(year, monthIndex, day).getDay(); // 0 = Sun
+        return (jsDay + 6) % 7;
+      }
+
+      function getTodayKey() {
+        const now = new Date();
+        return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+
+      /**
+       * Calculates optimal legible text color (#0f172a or #ffffff) for any hex background.
+       */
+      function getContrastText(hexColor) {
+        if (!hexColor) return '#ffffff';
+        const hex = hexColor.replace('#', '');
+        if (hex.length !== 6) return '#ffffff';
+        const r = parseInt(hex.substr(0, 2), 16);
+        const g = parseInt(hex.substr(2, 2), 16);
+        const b = parseInt(hex.substr(4, 2), 16);
+        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+        return yiq >= 150 ? '#0f172a' : '#ffffff';
+      }
+
+      function getInitials(name) {
+        const parts = (name || '?').trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function generateId() {
+        return 'f_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36).slice(-3);
+      }
+
+      // ==================== DEMO DATA & PERSISTENCE ====================
+      function getDemoData() {
+        return {
+          friends: [
+            { id: 'f_alex', name: 'Alex', color: '#3B82F6' },
+            { id: 'f_maya', name: 'Maya', color: '#EC4899' },
+            { id: 'f_sam', name: 'Sam', color: '#10B981' },
+          ],
+          logs: {
+            '2027-01-01': ['f_alex', 'f_maya', 'f_sam'],
+            '2027-01-02': ['f_alex', 'f_maya', 'f_sam'],
+            '2027-01-03': ['f_alex', 'f_maya'],
+            '2027-01-04': ['f_alex', 'f_sam'],
+            '2027-01-05': ['f_alex', 'f_maya', 'f_sam'],
+            '2027-01-06': ['f_maya', 'f_sam'],
+            '2027-01-07': ['f_alex', 'f_maya'],
+          },
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error('Failed to save state:', e);
+        }
+      }
+
+      function loadState() {
+        // 1. Check URL hash for shared snapshot
+        if (window.location.hash && window.location.hash.startsWith('#share=')) {
+          try {
+            const encoded = window.location.hash.slice(7);
+            const decoded = decodeStateFromBase64(encoded);
+            if (decoded && Array.isArray(decoded.friends) && typeof decoded.logs === 'object') {
+              state = decoded;
+              saveState();
+              // Clean hash from URL
+              history.replaceState(null, '', window.location.pathname + window.location.search);
+              setTimeout(() => showToast('Loaded shared challenge snapshot!'), 300);
+              return;
+            }
+          } catch (e) {
+            console.warn('Invalid share hash ignored:', e);
+          }
+        }
+
+        // 2. Load from localStorage
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.friends) && typeof parsed.logs === 'object') {
+              state = parsed;
+              return;
+            }
+          }
+        } catch (e) {
+          console.error('Failed to load state:', e);
+        }
+
+        // 3. Fallback to demo data
+        state = getDemoData();
+        saveState();
+      }
+
+      function encodeStateToBase64(data) {
+        const json = JSON.stringify(data);
+        return btoa(unescape(encodeURIComponent(json)));
+      }
+
+      function decodeStateFromBase64(str) {
+        const json = decodeURIComponent(escape(atob(str.trim())));
+        return JSON.parse(json);
+      }
+
+      // ==================== STATS CALCULATIONS ====================
+      function isCompleted(dateKey, friendId) {
+        return Array.isArray(state.logs[dateKey]) && state.logs[dateKey].includes(friendId);
+      }
+
+      function toggleCompletion(dateKey, friendId) {
+        if (!Array.isArray(state.logs[dateKey])) {
+          state.logs[dateKey] = [];
+        }
+        const idx = state.logs[dateKey].indexOf(friendId);
+        if (idx === -1) {
+          state.logs[dateKey].push(friendId);
+        } else {
+          state.logs[dateKey].splice(idx, 1);
+          if (state.logs[dateKey].length === 0) {
+            delete state.logs[dateKey];
+          }
+        }
+        saveState();
+      }
+
+      function computeFriendStats(friendId, year) {
+        const totalDaysInYear = getDaysInYear(year);
+        let totalPushups = 0;
+        let daysCompleted = 0;
+        let longestStreak = 0;
+        let currentRun = 0;
+        let lastCompletedDayOfYear = 0;
+
+        // Track streak up to the latest completed day (or today if in current year)
+        const completedDaysSet = new Set();
+
+        for (let m = 0; m < 12; m++) {
+          const dim = getDaysInMonth(year, m);
+          for (let d = 1; d <= dim; d++) {
+            const key = formatDateKey(year, m, d);
+            const doy = getDayOfYear(year, m, d);
+            if (isCompleted(key, friendId)) {
+              daysCompleted++;
+              totalPushups += doy;
+              completedDaysSet.add(doy);
+              currentRun++;
+              if (currentRun > longestStreak) longestStreak = currentRun;
+              lastCompletedDayOfYear = doy;
+            } else {
+              currentRun = 0;
+            }
+          }
+        }
+
+        // Calculate Current Streak:
+        // If viewing the current calendar year, count backwards from today (or yesterday if today isn't done yet).
+        // Otherwise, count backwards from the last completed day in that year.
+        let currentStreak = 0;
+        const now = new Date();
+        let anchorDoy = lastCompletedDayOfYear;
+        if (now.getFullYear() === year) {
+          const todayDoy = getDayOfYear(year, now.getMonth(), now.getDate());
+          if (completedDaysSet.has(todayDoy)) {
+            anchorDoy = todayDoy;
+          } else if (completedDaysSet.has(todayDoy - 1)) {
+            anchorDoy = todayDoy - 1;
+          } else {
+            anchorDoy = 0;
+          }
+        }
+
+        if (anchorDoy > 0) {
+          let cursor = anchorDoy;
+          while (cursor >= 1 && completedDaysSet.has(cursor)) {
+            currentStreak++;
+            cursor--;
+          }
+        }
+
+        const totalPossiblePushups = (totalDaysInYear * (totalDaysInYear + 1)) / 2;
+        const completionPct = Math.round((daysCompleted / totalDaysInYear) * 100);
+
+        return {
+          totalPushups,
+          daysCompleted,
+          totalDaysInYear,
+          totalPossiblePushups,
+          completionPct,
+          currentStreak,
+          longestStreak,
+        };
+      }
+
+      // ==================== THEME ====================
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      }
+
+      // ==================== TOAST ====================
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMessage');
+        toastMsg.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        const helper = document.getElementById('clipboardHelper');
+        helper.value = text;
+        helper.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Could not copy automatically.');
+        }
+      }
+
+      // ==================== RENDERING ====================
+      function renderAll() {
+        // Ensure activeTab still exists if a friend was deleted
+        if (ui.activeTab !== 'group' && !state.friends.some(f => f.id === ui.activeTab)) {
+          ui.activeTab = 'group';
+        }
+
+        renderUserTabs();
+        renderViewToggle();
+        renderControls();
+        renderStatsSection();
+        renderCalendarContainer();
+      }
+
+      function renderUserTabs() {
+        const container = document.getElementById('userTabsContainer');
+        const isGroup = ui.activeTab === 'group';
+
+        let html = `
+          <button data-tab="group" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border ${
+            isGroup
+              ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Group View</span>
+          </button>
+        `;
+
+        state.friends.forEach(friend => {
+          const active = ui.activeTab === friend.id;
+          const textColor = getContrastText(friend.color);
+          const styleAttr = active
+            ? `background-color: ${friend.color}; color: ${textColor}; border-color: ${friend.color};`
+            : '';
+
+          html += `
+            <button data-tab="${friend.id}" style="${styleAttr}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border ${
+              active
+                ? 'shadow-sm'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${active ? textColor : friend.color};"></span>
+              <span>${escapeHtml(friend.name)}</span>
+            </button>
+          `;
+        });
+
+        container.innerHTML = html;
+
+        container.querySelectorAll('button[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.activeTab = btn.dataset.tab;
+            renderAll();
+          });
+        });
+      }
+
+      function renderViewToggle() {
+        const btnMonth = document.getElementById('btnViewMonth');
+        const btnYear = document.getElementById('btnViewYear');
+        const activeClasses = ['bg-white', 'dark:bg-slate-900', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
+        const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white'];
+
+        if (ui.viewMode === 'month') {
+          btnMonth.classList.add(...activeClasses);
+          btnMonth.classList.remove(...inactiveClasses);
+          btnYear.classList.remove(...activeClasses);
+          btnYear.classList.add(...inactiveClasses);
+        } else {
+          btnYear.classList.add(...activeClasses);
+          btnYear.classList.remove(...inactiveClasses);
+          btnMonth.classList.remove(...activeClasses);
+          btnMonth.classList.add(...inactiveClasses);
+        }
+      }
+
+      function renderControls() {
+        const monthNav = document.getElementById('monthNavControls');
+        const selectMonth = document.getElementById('selectMonth');
+        const selectYear = document.getElementById('selectYear');
+        const hint = document.getElementById('calendarHint');
+
+        monthNav.style.display = ui.viewMode === 'month' ? 'flex' : 'none';
+
+        if (selectMonth.options.length === 0) {
+          MONTH_NAMES.forEach((name, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = name;
+            selectMonth.appendChild(opt);
+          });
+        }
+        selectMonth.value = ui.month;
+
+        if (selectYear.options.length === 0) {
+          for (let y = 2025; y <= 2030; y++) {
+            const opt = document.createElement('option');
+            opt.value = y;
+            opt.textContent = y;
+            selectYear.appendChild(opt);
+          }
+        }
+        selectYear.value = ui.year;
+
+        if (ui.activeTab === 'group') {
+          hint.textContent = ui.viewMode === 'month'
+            ? 'Click any day to check off friends'
+            : 'Click any day square to inspect or update friends';
+        } else {
+          const friend = state.friends.find(f => f.id === ui.activeTab);
+          hint.textContent = ui.viewMode === 'month'
+            ? `Click any day to toggle ${friend ? friend.name : ''}'s completion`
+            : 'Click any day square to toggle, or month title to zoom in';
+        }
+      }
+
+      function renderStatsSection() {
+        const section = document.getElementById('statsSection');
+
+        if (ui.activeTab === 'group') {
+          // Group Leaderboard
+          if (state.friends.length === 0) {
+            section.innerHTML = `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 text-center">
+                <p class="text-sm text-slate-500 dark:text-slate-400">No friends added yet. Click <strong>Friends</strong> in the top bar to get started!</p>
+              </div>
+            `;
+            return;
+          }
+
+          const ranked = state.friends.map(f => ({
+            friend: f,
+            stats: computeFriendStats(f.id, ui.year),
+          })).sort((a, b) => b.stats.totalPushups - a.stats.totalPushups || b.stats.daysCompleted - a.stats.daysCompleted);
+
+          let cardsHtml = ranked.map((item, idx) => {
+            const { friend, stats } = item;
+            const textColor = getContrastText(friend.color);
+            return `
+              <div data-jump-friend="${friend.id}" class="cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 shadow-sm" style="background-color: ${friend.color}; color: ${textColor};">
+                      ${escapeHtml(getInitials(friend.name))}
+                    </span>
+                    <div class="min-w-0">
+                      <div class="font-bold text-sm truncate group-hover:underline">${escapeHtml(friend.name)}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">#${idx + 1} in ${ui.year}</div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-base font-extrabold tabular-nums">${stats.totalPushups.toLocaleString()}</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">push-ups</div>
+                  </div>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-2.5">
+                  <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.max(stats.completionPct, stats.daysCompleted > 0 ? 2 : 0)}%; background-color: ${friend.color};"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 font-medium">
+                  <span>${stats.daysCompleted} / ${stats.totalDaysInYear} days</span>
+                  <span class="inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd" />
+                    </svg>
+                    ${stats.currentStreak}d streak
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          section.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              ${cardsHtml}
+            </div>
+          `;
+
+          section.querySelectorAll('[data-jump-friend]').forEach(card => {
+            card.addEventListener('click', () => {
+              ui.activeTab = card.dataset.jumpFriend;
+              renderAll();
+            });
+          });
+        } else {
+          // Individual User Stats
+          const friend = state.friends.find(f => f.id === ui.activeTab);
+          if (!friend) return;
+          const stats = computeFriendStats(friend.id, ui.year);
+
+          section.innerHTML = `
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <!-- Total Push-Ups -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full" style="background-color: ${friend.color};"></div>
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Push-Ups</div>
+                <div class="text-2xl sm:text-3xl font-extrabold mt-1 tabular-nums">${stats.totalPushups.toLocaleString()}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">of ${stats.totalPossiblePushups.toLocaleString()} in ${ui.year}</div>
+              </div>
+
+              <!-- Days Completed -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Days Completed</span>
+                  <span class="text-xs font-bold" style="color: ${friend.color};">${stats.completionPct}%</span>
+                </div>
+                <div class="text-2xl sm:text-3xl font-extrabold mt-1 tabular-nums">${stats.daysCompleted} <span class="text-base font-semibold text-slate-400">/ ${stats.totalDaysInYear}</span></div>
+                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2.5">
+                  <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.max(stats.completionPct, stats.daysCompleted > 0 ? 2 : 0)}%; background-color: ${friend.color};"></div>
+                </div>
+              </div>
+
+              <!-- Current Streak -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Current Streak</div>
+                <div class="text-2xl sm:text-3xl font-extrabold mt-1 tabular-nums flex items-baseline gap-1.5">
+                  <span>${stats.currentStreak}</span>
+                  <span class="text-sm font-semibold text-slate-400">${stats.currentStreak === 1 ? 'day' : 'days'}</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Keep the momentum going!</div>
+              </div>
+
+              <!-- Longest Streak -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Longest Streak</div>
+                <div class="text-2xl sm:text-3xl font-extrabold mt-1 tabular-nums flex items-baseline gap-1.5">
+                  <span>${stats.longestStreak}</span>
+                  <span class="text-sm font-semibold text-slate-400">${stats.longestStreak === 1 ? 'day' : 'days'}</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Personal best in ${ui.year}</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function renderCalendarContainer() {
+        const container = document.getElementById('calendarContainer');
+        if (ui.viewMode === 'month') {
+          renderMonthCalendar(container);
+        } else {
+          renderYearOverview(container);
+        }
+      }
+
+      function renderMonthCalendar(container) {
+        const year = ui.year;
+        const month = ui.month;
+        const daysInMonth = getDaysInMonth(year, month);
+        const startOffset = getMondayStartDayOfWeek(year, month, 1);
+        const todayKey = getTodayKey();
+        const isGroup = ui.activeTab === 'group';
+        const activeFriend = isGroup ? null : state.friends.find(f => f.id === ui.activeTab);
+
+        // Weekday headers
+        let html = `<div class="grid grid-cols-7 gap-1.5 sm:gap-2.5 mb-2">`;
+        WEEKDAYS_MON.forEach(wd => {
+          html += `<div class="text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 py-1">${wd}</div>`;
+        });
+        html += `</div>`;
+
+        // Days grid
+        html += `<div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">`;
+
+        // Leading empty cells
+        for (let i = 0; i < startOffset; i++) {
+          html += `<div class="min-h-[76px] sm:min-h-[104px] rounded-xl bg-slate-50/50 dark:bg-slate-800/20 border border-transparent"></div>`;
+        }
+
+        // Actual days
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateKey = formatDateKey(year, month, day);
+          const doy = getDayOfYear(year, month, day);
+          const isToday = dateKey === todayKey;
+          const completedIds = state.logs[dateKey] || [];
+
+          if (isGroup) {
+            // Group Month Cell
+            const badgesHtml = state.friends
+              .filter(f => completedIds.includes(f.id))
+              .map(f => {
+                const txt = getContrastText(f.color);
+                return `
+                  <span title="${escapeHtml(f.name)} completed" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold leading-none shadow-sm" style="background-color: ${f.color}; color: ${txt};">
+                    ${escapeHtml(getInitials(f.name))}
+                  </span>
+                `;
+              }).join('');
+
+            html += `
+              <button data-day-key="${dateKey}" class="group relative min-h-[76px] sm:min-h-[104px] p-1.5 sm:p-2.5 rounded-xl border text-left flex flex-col justify-between transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                isToday
+                  ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/30 ring-1 ring-indigo-500/40'
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+              }">
+                <div class="w-full flex items-start justify-between gap-1">
+                  <span class="text-xs sm:text-sm font-bold ${isToday ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-800 dark:text-slate-100'}">${day}</span>
+                  <span class="text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 tabular-nums" title="${doy} push-ups goal">
+                    ${doy}<span class="hidden md:inline"> reps</span>
+                  </span>
+                </div>
+                <div class="flex flex-wrap gap-1 mt-2">
+                  ${badgesHtml || '<span class="text-[10px] text-slate-300 dark:text-slate-700 font-medium">&mdash;</span>'}
+                </div>
+              </button>
+            `;
+          } else if (activeFriend) {
+            // Individual Month Cell (direct toggle)
+            const done = completedIds.includes(activeFriend.id);
+            const txtColor = getContrastText(activeFriend.color);
+            const cellStyle = done
+              ? `background-color: ${activeFriend.color}; border-color: ${activeFriend.color}; color: ${txtColor};`
+              : '';
+
+            html += `
+              <button data-toggle-day="${dateKey}" style="${cellStyle}" class="relative min-h-[76px] sm:min-h-[104px] p-1.5 sm:p-2.5 rounded-xl border text-left flex flex-col justify-between transition hover:shadow-md active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                done
+                  ? 'shadow-sm'
+                  : isToday
+                    ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/30 ring-1 ring-indigo-500/40'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+              }">
+                <div class="w-full flex items-start justify-between gap-1">
+                  <span class="text-xs sm:text-sm font-bold">${day}</span>
+                  <span class="text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums ${
+                    done
+                      ? 'bg-black/15'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                  }">
+                    ${doy}<span class="hidden md:inline"> reps</span>
+                  </span>
+                </div>
+                <div class="flex items-center justify-end mt-2">
+                  ${
+                    done
+                      ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-black/15">
+                           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                           </svg>
+                         </span>`
+                      : `<span class="w-5 h-5 rounded-full border-2 border-dashed border-slate-200 dark:border-slate-700"></span>`
+                  }
+                </div>
+              </button>
+            `;
+          }
+        }
+
+        html += `</div>`;
+        container.innerHTML = html;
+
+        // Bind cell clicks
+        if (isGroup) {
+          container.querySelectorAll('button[data-day-key]').forEach(btn => {
+            btn.addEventListener('click', () => openDayDetailModal(btn.dataset.dayKey));
+          });
+        } else if (activeFriend) {
+          container.querySelectorAll('button[data-toggle-day]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              toggleCompletion(btn.dataset.toggleDay, activeFriend.id);
+              renderStatsSection();
+              renderCalendarContainer();
+            });
+          });
+        }
+      }
+
+      function renderYearOverview(container) {
+        const year = ui.year;
+        const todayKey = getTodayKey();
+        const isGroup = ui.activeTab === 'group';
+        const activeFriend = isGroup ? null : state.friends.find(f => f.id === ui.activeTab);
+        const totalFriends = state.friends.length;
+
+        let html = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">`;
+
+        for (let m = 0; m < 12; m++) {
+          const daysInMonth = getDaysInMonth(year, m);
+          const startOffset = getMondayStartDayOfWeek(year, m, 1);
+
+          html += `
+            <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60">
+              <div class="flex items-center justify-between mb-2.5">
+                <button data-zoom-month="${m}" class="text-sm font-bold hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                  ${MONTH_NAMES[m]}
+                </button>
+                <span class="text-[11px] font-medium text-slate-400">${MONTH_SHORT[m]} ${year}</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1 mb-1">
+                ${WEEKDAYS_MON.map(w => `<div class="text-center text-[9px] font-bold text-slate-400">${w[0]}</div>`).join('')}
+              </div>
+              <div class="grid grid-cols-7 gap-1">
+          `;
+
+          for (let i = 0; i < startOffset; i++) {
+            html += `<div class="aspect-square"></div>`;
+          }
+
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dateKey = formatDateKey(year, m, d);
+            const doy = getDayOfYear(year, m, d);
+            const isToday = dateKey === todayKey;
+            const completedIds = (state.logs[dateKey] || []).filter(id => state.friends.some(f => f.id === id));
+
+            if (isGroup) {
+              const count = completedIds.length;
+              let bgStyle = '';
+              let bgClass = 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+
+              if (count === 1) {
+                const f = state.friends.find(fr => fr.id === completedIds[0]);
+                if (f) {
+                  bgStyle = `background-color: ${f.color}; color: ${getContrastText(f.color)};`;
+                  bgClass = '';
+                }
+              } else if (count > 1) {
+                const ratio = totalFriends > 0 ? count / totalFriends : 1;
+                if (ratio >= 1) {
+                  bgClass = 'bg-indigo-600 text-white';
+                } else {
+                  bgClass = 'bg-indigo-400 dark:bg-indigo-500 text-white';
+                }
+              }
+
+              const names = completedIds.map(id => {
+                const f = state.friends.find(fr => fr.id === id);
+                return f ? f.name : '';
+              }).filter(Boolean).join(', ');
+
+              const tooltip = `${MONTH_SHORT[m]} ${d} (Day ${doy} - ${doy} push-ups)${names ? ': ' + names : ''}`;
+
+              html += `
+                <button data-year-day="${dateKey}" title="${escapeHtml(tooltip)}" style="${bgStyle}" class="aspect-square rounded-md text-[10px] font-bold flex items-center justify-center transition hover:scale-110 ${bgClass} ${
+                  isToday ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900' : ''
+                }">
+                  ${d}
+                </button>
+              `;
+            } else if (activeFriend) {
+              const done = completedIds.includes(activeFriend.id);
+              const styleAttr = done
+                ? `background-color: ${activeFriend.color}; color: ${getContrastText(activeFriend.color)};`
+                : '';
+              const tooltip = `${MONTH_SHORT[m]} ${d} (Day ${doy} - ${doy} push-ups) - ${done ? 'Completed' : 'Not completed'}`;
+
+              html += `
+                <button data-year-toggle="${dateKey}" title="${escapeHtml(tooltip)}" style="${styleAttr}" class="aspect-square rounded-md text-[10px] font-bold flex items-center justify-center transition hover:scale-110 ${
+                  done ? '' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                } ${isToday ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900' : ''}">
+                  ${d}
+                </button>
+              `;
+            }
+          }
+
+          html += `</div></div>`;
+        }
+
+        html += `</div>`;
+        container.innerHTML = html;
+
+        // Bind events
+        container.querySelectorAll('button[data-zoom-month]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.month = Number(btn.dataset.zoomMonth);
+            ui.viewMode = 'month';
+            renderAll();
+          });
+        });
+
+        if (isGroup) {
+          container.querySelectorAll('button[data-year-day]').forEach(btn => {
+            btn.addEventListener('click', () => openDayDetailModal(btn.dataset.yearDay));
+          });
+        } else if (activeFriend) {
+          container.querySelectorAll('button[data-year-toggle]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              toggleCompletion(btn.dataset.yearToggle, activeFriend.id);
+              renderStatsSection();
+              renderCalendarContainer();
+            });
+          });
+        }
+      }
+
+      // ==================== MODAL: DAY DETAIL (GROUP) ====================
+      function openDayDetailModal(dateKey) {
+        ui.selectedDateKey = dateKey;
+        const { year, monthIndex, day } = parseDateKey(dateKey);
+        const doy = getDayOfYear(year, monthIndex, day);
+        const totalDays = getDaysInYear(year);
+
+        document.getElementById('dayDetailTitle').textContent = `${MONTH_NAMES[monthIndex]} ${day}, ${year}`;
+        document.getElementById('dayDetailSubtitle').textContent = `Day ${doy} of ${totalDays} • Goal: ${doy} ${doy === 1 ? 'push-up' : 'push-ups'}`;
+
+        renderDayDetailList();
+        openModal('modalDayDetail');
+      }
+
+      function renderDayDetailList() {
+        const list = document.getElementById('dayDetailList');
+        const dateKey = ui.selectedDateKey;
+        if (!dateKey) return;
+
+        if (state.friends.length === 0) {
+          list.innerHTML = `<p class="text-sm text-slate-500 text-center py-4">No friends added yet. Add friends to track progress!</p>`;
+          return;
+        }
+
+        list.innerHTML = state.friends.map(friend => {
+          const done = isCompleted(dateKey, friend.id);
+          const txt = getContrastText(friend.color);
+          return `
+            <button data-detail-toggle="${friend.id}" class="w-full flex items-center justify-between p-3 rounded-xl border transition ${
+              done
+                ? 'border-transparent shadow-sm'
+                : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }" style="${done ? `background-color: ${friend.color}; color: ${txt};` : ''}">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold" style="background-color: ${done ? 'rgba(0,0,0,0.15)' : friend.color}; color: ${done ? txt : getContrastText(friend.color)};">
+                  ${escapeHtml(getInitials(friend.name))}
+                </span>
+                <span class="font-bold text-sm">${escapeHtml(friend.name)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold ${done ? 'opacity-90' : 'text-slate-400'}">${done ? 'Completed' : 'Tap to mark'}</span>
+                <span class="w-6 h-6 rounded-full flex items-center justify-center ${done ? 'bg-black/15' : 'border-2 border-slate-300 dark:border-slate-600'}">
+                  ${done ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>` : ''}
+                </span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('button[data-detail-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            toggleCompletion(dateKey, btn.dataset.detailToggle);
+            renderDayDetailList();
+            renderStatsSection();
+            renderCalendarContainer();
+          });
+        });
+      }
+
+      // ==================== MODAL: MANAGE FRIENDS ====================
+      function renderColorSwatches() {
+        const container = document.getElementById('colorSwatches');
+        const currentColor = document.getElementById('friendColorInput').value.toUpperCase();
+
+        container.innerHTML = COLOR_SWATCHES.map(hex => {
+          const selected = hex.toUpperCase() === currentColor;
+          return `
+            <button type="button" data-swatch="${hex}" class="w-7 h-7 rounded-full transition transform hover:scale-110 ${
+              selected ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-800 scale-110' : ''
+            }" style="background-color: ${hex};" aria-label="Select color ${hex}"></button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-swatch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('friendColorInput').value = btn.dataset.swatch;
+            renderColorSwatches();
+          });
+        });
+      }
+
+      function resetFriendForm() {
+        document.getElementById('editFriendId').value = '';
+        document.getElementById('friendNameInput').value = '';
+        // Pick a color not yet used if possible
+        const usedColors = new Set(state.friends.map(f => f.color.toUpperCase()));
+        const nextColor = COLOR_SWATCHES.find(c => !usedColors.has(c.toUpperCase())) || COLOR_SWATCHES[0];
+        document.getElementById('friendColorInput').value = nextColor;
+        document.getElementById('friendFormTitle').textContent = 'Add New Friend';
+        document.getElementById('btnSubmitFriend').textContent = 'Add Friend';
+        document.getElementById('btnCancelEditFriend').classList.add('hidden');
+        renderColorSwatches();
+      }
+
+      function renderFriendsManageList() {
+        const list = document.getElementById('friendsManageList');
+        if (state.friends.length === 0) {
+          list.innerHTML = `<p class="text-xs text-slate-500 py-3 text-center">No friends yet. Add one above!</p>`;
+          return;
+        }
+
+        list.innerHTML = state.friends.map(friend => {
+          const txt = getContrastText(friend.color);
+          const isConfirmingDelete = ui.pendingDeleteFriendId === friend.id;
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0" style="background-color: ${friend.color}; color: ${txt};">
+                  ${escapeHtml(getInitials(friend.name))}
+                </span>
+                <span class="font-semibold text-sm truncate">${escapeHtml(friend.name)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${
+                  isConfirmingDelete
+                    ? `
+                      <span class="text-xs font-semibold text-rose-600 dark:text-rose-400 mr-1">Delete?</span>
+                      <button data-confirm-delete="${friend.id}" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 transition">Yes</button>
+                      <button data-cancel-delete="1" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">No</button>
+                    `
+                    : `
+                      <button data-edit-friend="${friend.id}" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Edit</button>
+                      <button data-delete-friend="${friend.id}" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">Delete</button>
+                    `
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('button[data-edit-friend]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const friend = state.friends.find(f => f.id === btn.dataset.editFriend);
+            if (!friend) return;
+            ui.pendingDeleteFriendId = null;
+            document.getElementById('editFriendId').value = friend.id;
+            document.getElementById('friendNameInput').value = friend.name;
+            document.getElementById('friendColorInput').value = friend.color;
+            document.getElementById('friendFormTitle').textContent = `Edit ${friend.name}`;
+            document.getElementById('btnSubmitFriend').textContent = 'Save Changes';
+            document.getElementById('btnCancelEditFriend').classList.remove('hidden');
+            renderColorSwatches();
+            document.getElementById('friendNameInput').focus();
+          });
+        });
+
+        list.querySelectorAll('button[data-delete-friend]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.pendingDeleteFriendId = btn.dataset.deleteFriend;
+            renderFriendsManageList();
+          });
+        });
+
+        list.querySelectorAll('button[data-cancel-delete]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ui.pendingDeleteFriendId = null;
+            renderFriendsManageList();
+          });
+        });
+
+        list.querySelectorAll('button[data-confirm-delete]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.confirmDelete;
+            state.friends = state.friends.filter(f => f.id !== id);
+            // Clean up logs for deleted friend
+            Object.keys(state.logs).forEach(k => {
+              state.logs[k] = state.logs[k].filter(fid => fid !== id);
+              if (state.logs[k].length === 0) delete state.logs[k];
+            });
+            ui.pendingDeleteFriendId = null;
+            if (document.getElementById('editFriendId').value === id) {
+              resetFriendForm();
+            }
+            saveState();
+            renderFriendsManageList();
+            renderAll();
+            showToast('Friend removed');
+          });
+        });
+      }
+
+      // ==================== MODAL HELPERS ====================
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      function bindEvents() {
+        // Theme Toggle
+        document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+
+        // View Mode Toggle
+        document.getElementById('btnViewMonth').addEventListener('click', () => {
+          ui.viewMode = 'month';
+          renderAll();
+        });
+        document.getElementById('btnViewYear').addEventListener('click', () => {
+          ui.viewMode = 'year';
+          renderAll();
+        });
+
+        // Month & Year Controls
+        document.getElementById('btnPrevMonth').addEventListener('click', () => {
+          if (ui.month === 0) {
+            ui.month = 11;
+            ui.year = Math.max(2025, ui.year - 1);
+          } else {
+            ui.month--;
+          }
+          renderAll();
+        });
+
+        document.getElementById('btnNextMonth').addEventListener('click', () => {
+          if (ui.month === 11) {
+            ui.month = 0;
+            ui.year = Math.min(2030, ui.year + 1);
+          } else {
+            ui.month++;
+          }
+          renderAll();
+        });
+
+        document.getElementById('selectMonth').addEventListener('change', (e) => {
+          ui.month = Number(e.target.value);
+          renderAll();
+        });
+
+        document.getElementById('selectYear').addEventListener('change', (e) => {
+          ui.year = Number(e.target.value);
+          renderAll();
+        });
+
+        document.getElementById('btnToday').addEventListener('click', () => {
+          const now = new Date();
+          ui.year = Math.min(2030, Math.max(2025, now.getFullYear()));
+          ui.month = now.getMonth();
+          renderAll();
+        });
+
+        // Open Manage Friends Modal
+        document.getElementById('btnManageFriends').addEventListener('click', () => {
+          ui.pendingDeleteFriendId = null;
+          resetFriendForm();
+          renderFriendsManageList();
+          openModal('modalManageFriends');
+        });
+
+        // Friend Color Picker change
+        document.getElementById('friendColorInput').addEventListener('input', renderColorSwatches);
+
+        // Cancel Edit Friend
+        document.getElementById('btnCancelEditFriend').addEventListener('click', resetFriendForm);
+
+        // Submit Friend Form (Add / Edit)
+        document.getElementById('friendForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('friendNameInput').value.trim();
+          const color = document.getElementById('friendColorInput').value;
+          const editId = document.getElementById('editFriendId').value;
+
+          if (!name) return;
+
+          if (editId) {
+            const friend = state.friends.find(f => f.id === editId);
+            if (friend) {
+              friend.name = name;
+              friend.color = color;
+              showToast(`Updated ${name}`);
+            }
+          } else {
+            state.friends.push({
+              id: generateId(),
+              name,
+              color,
+            });
+            showToast(`Added ${name}`);
+          }
+
+          saveState();
+          resetFriendForm();
+          renderFriendsManageList();
+          renderAll();
+        });
+
+        // Open Data / Sync Modal
+        document.getElementById('btnDataSync').addEventListener('click', () => {
+          document.getElementById('resetConfirmBox').classList.add('hidden');
+          ui.pendingResetAction = null;
+          openModal('modalDataSync');
+        });
+
+        // Export JSON
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `365-pushup-challenge-${ui.year}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup exported!');
+        });
+
+        // Import JSON
+        document.getElementById('inputImportJson').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed && Array.isArray(parsed.friends) && typeof parsed.logs === 'object') {
+                state = parsed;
+                saveState();
+                renderAll();
+                closeModal('modalDataSync');
+                showToast('Backup imported successfully!');
+              } else {
+                showToast('Invalid backup file format.');
+              }
+            } catch (err) {
+              showToast('Could not parse JSON file.');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Copy Share Link
+        document.getElementById('btnCopyShareLink').addEventListener('click', () => {
+          const code = encodeStateToBase64(state);
+          const baseUrl = window.location.origin + window.location.pathname;
+          copyToClipboard(`${baseUrl}#share=${code}`, 'Share link copied!');
+        });
+
+        // Copy Share Code
+        document.getElementById('btnCopyShareCode').addEventListener('click', () => {
+          const code = encodeStateToBase64(state);
+          copyToClipboard(code, 'Share code copied!');
+        });
+
+        // Load Share Code
+        document.getElementById('btnLoadShareCode').addEventListener('click', () => {
+          const raw = document.getElementById('inputShareCode').value.trim();
+          if (!raw) return;
+          const code = raw.includes('#share=') ? raw.split('#share=')[1] : raw;
+          try {
+            const decoded = decodeStateFromBase64(code);
+            if (decoded && Array.isArray(decoded.friends) && typeof decoded.logs === 'object') {
+              state = decoded;
+              saveState();
+              renderAll();
+              document.getElementById('inputShareCode').value = '';
+              closeModal('modalDataSync');
+              showToast('Loaded shared progress!');
+            } else {
+              showToast('Invalid share code.');
+            }
+          } catch (e) {
+            showToast('Invalid share code.');
+          }
+        });
+
+        // Reset Demo / Clear All with inline confirmation
+        document.getElementById('btnResetDemo').addEventListener('click', () => {
+          ui.pendingResetAction = 'demo';
+          document.getElementById('resetConfirmText').textContent = 'Restore demo friends & sample logs?';
+          document.getElementById('resetConfirmBox').classList.remove('hidden');
+        });
+
+        document.getElementById('btnClearAll').addEventListener('click', () => {
+          ui.pendingResetAction = 'clear';
+          document.getElementById('resetConfirmText').textContent = 'Delete all friends and progress?';
+          document.getElementById('resetConfirmBox').classList.remove('hidden');
+        });
+
+        document.getElementById('btnCancelReset').addEventListener('click', () => {
+          ui.pendingResetAction = null;
+          document.getElementById('resetConfirmBox').classList.add('hidden');
+        });
+
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+          if (ui.pendingResetAction === 'demo') {
+            state = getDemoData();
+            showToast('Demo data restored');
+          } else if (ui.pendingResetAction === 'clear') {
+            state = { friends: [], logs: {} };
+            showToast('All data cleared');
+          }
+          saveState();
+          ui.pendingResetAction = null;
+          document.getElementById('resetConfirmBox').classList.add('hidden');
+          closeModal('modalDataSync');
+          renderAll();
+        });
+
+        // Generic modal close buttons & backdrop click
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+
+        ['modalDayDetail', 'modalManageFriends', 'modalDataSync'].forEach(id => {
+          const modal = document.getElementById(id);
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal(id);
+          });
+        });
+
+        // Escape key closes modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            ['modalDayDetail', 'modalManageFriends', 'modalDataSync'].forEach(closeModal);
+          }
+        });
+      }
+
+      // ==================== INIT ====================
+      initTheme();
+      loadState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
