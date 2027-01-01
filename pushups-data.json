@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-01T21:03:50.527Z",
+  "updatedAt": "2027-01-01T21:03:52.178Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
@@ -31,10 +31,12 @@
       "u_cal3i0eox"
     ],
     "2027-01-02": [
-      "u_ypnczzyhby"
+      "u_ypnczzyhby",
+      "u_cal3i0eox"
     ],
     "2027-01-03": [
-      "u_ypnczzyhby"
+      "u_ypnczzyhby",
+      "u_cal3i0eox"
     ]
   },
   "videos": {
