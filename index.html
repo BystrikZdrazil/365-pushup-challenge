@@ -26,36 +26,35 @@
   </script>
 
   <style>
-    /* Custom scrollbar for horizontal pill bar */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* Subtle pop animation for day toggles */
+    /* Hide scrollbar for horizontal user pills */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Subtle pop animation for modals & toggles */
     @keyframes popIn {
-      0% { transform: scale(0.92); }
-      50% { transform: scale(1.04); }
-      100% { transform: scale(1); }
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
     }
-    .animate-pop {
-      animation: popIn 0.18s ease-out;
+    .animate-pop { animation: popIn 0.16s ease-out; }
+
+    /* Spin animation for refresh icon */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
+    .animate-spin-fast { animation: spinSlow 0.8s linear infinite; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
 
-  <!-- Top App Header -->
+  <!-- ==================== TOP APP HEADER ==================== -->
   <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
         <!-- Brand -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20">
-            <!-- Dumbbell / Push-up Icon -->
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </div>
@@ -66,7 +65,21 @@
         </div>
 
         <!-- Header Actions -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- GitHub Sync Status Pill + Quick Refresh -->
+          <div class="inline-flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 p-0.5">
+            <button id="btnSyncStatus" title="Open GitHub Sync Settings" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+              <span id="syncLabel" class="max-w-[130px] sm:max-w-none truncate">Local Only</span>
+            </button>
+            <button id="btnQuickRefresh" title="Pull latest from GitHub" aria-label="Pull latest from GitHub" class="hidden p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition">
+              <svg id="iconRefresh" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Manage Friends Button -->
           <button id="btnManageFriends" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -74,35 +87,24 @@
             <span>Friends</span>
           </button>
 
-          <button id="btnDataSync" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-            </svg>
-            <span class="hidden sm:inline">Data / Sync</span>
-            <span class="sm:hidden">Sync</span>
-          </button>
-
+          <!-- Theme Toggle -->
           <button id="btnThemeToggle" aria-label="Toggle dark mode" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-            <!-- Sun Icon (shown in dark mode) -->
-            <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <!-- Moon Icon (shown in light mode) -->
-            <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           </button>
         </div>
       </div>
 
-      <!-- Navigation Bar: Group vs Individual Pills + View Mode Toggle -->
+      <!-- Navigation Bar: Group vs Individual Pills + Month/Year Toggle -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 pt-1">
-        <!-- User Switcher Pills -->
         <div id="userTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
           <!-- Populated dynamically -->
         </div>
 
-        <!-- Month vs Year Overview Toggle -->
         <div class="inline-flex self-start sm:self-auto p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
           <button id="btnViewMonth" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">Month Calendar</button>
           <button id="btnViewYear" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">Full Year</button>
@@ -111,12 +113,15 @@
     </div>
   </header>
 
-  <!-- Main Content -->
+  <!-- ==================== MAIN CONTENT ==================== -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Optional Contextual Banner (e.g., Remote file not created yet, or Read-Only notice) -->
+    <div id="statusBanner" class="hidden"></div>
+
     <!-- Top Context Section: Leaderboard (Group View) OR Personal Stats (Individual View) -->
     <section id="statsSection"></section>
 
-    <!-- Calendar Controls Bar -->
+    <!-- Calendar Card -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
       <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <!-- Left: Month/Year Navigation -->
@@ -127,9 +132,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-            <select id="selectMonth" aria-label="Select Month" class="px-3 py-2 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <!-- Populated dynamically -->
-            </select>
+            <select id="selectMonth" aria-label="Select Month" class="px-3 py-2 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
             <button id="btnNextMonth" aria-label="Next Month" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -137,9 +140,7 @@
             </button>
           </div>
 
-          <select id="selectYear" aria-label="Select Year" class="px-3 py-2 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <!-- Populated dynamically -->
-          </select>
+          <select id="selectYear" aria-label="Select Year" class="px-3 py-2 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
 
           <button id="btnToday" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             Today
@@ -147,15 +148,11 @@
         </div>
 
         <!-- Right: Helpful Hint -->
-        <div id="calendarHint" class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="calendarHint" class="text-xs text-slate-500 dark:text-slate-400 font-medium"></div>
       </div>
 
       <!-- Calendar / Year Grid Container -->
-      <div id="calendarContainer" class="p-3 sm:p-5">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="calendarContainer" class="p-3 sm:p-5"></div>
     </section>
   </main>
 
@@ -175,9 +172,7 @@
           </svg>
         </button>
       </div>
-      <div id="dayDetailList" class="p-5 space-y-2.5 max-h-[60vh] overflow-y-auto">
-        <!-- Friend toggles populated dynamically -->
-      </div>
+      <div id="dayDetailList" class="p-5 space-y-2.5 max-h-[60vh] overflow-y-auto"></div>
       <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex justify-end">
         <button data-close-modal="modalDayDetail" class="px-4 py-2 text-sm font-semibold rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition">
           Done
@@ -212,19 +207,17 @@
 
           <div>
             <label for="friendNameInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Name</label>
-            <input type="text" id="friendNameInput" required maxlength="24" placeholder="e.g., Jordan" class="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input type="text" id="friendNameInput" required maxlength="28" placeholder="e.g., Lukáš or Maya" class="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Choose Color</label>
             <div class="flex flex-wrap items-center gap-2">
-              <div id="colorSwatches" class="flex flex-wrap items-center gap-1.5">
-                <!-- Swatches injected via JS -->
+              <div id="colorSwatches" class="flex flex-wrap items-center gap-1.5"></div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-medium">
+                <input type="color" id="friendColorInput" value="#3B82F6" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0" aria-label="Color picker" />
+                <input type="text" id="friendHexInput" value="#3B82F6" maxlength="7" class="w-16 bg-transparent font-mono text-xs focus:outline-none uppercase" aria-label="Hex color code" />
               </div>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 cursor-pointer text-xs font-medium">
-                <input type="color" id="friendColorInput" value="#3B82F6" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0" />
-                <span>Custom</span>
-              </label>
             </div>
           </div>
 
@@ -236,23 +229,26 @@
         <!-- Existing Friends List -->
         <div class="space-y-2">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Current Friends</h4>
-          <div id="friendsManageList" class="space-y-2">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="friendsManageList" class="space-y-2"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 3. Data / Sync Modal -->
-  <div id="modalDataSync" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg overflow-hidden animate-pop flex flex-col max-h-[90vh]">
+  <!-- 3. GitHub Sync & Backup Modal -->
+  <div id="modalGitHubSync" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl overflow-hidden animate-pop flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <div>
-          <h3 class="text-lg font-bold">Data &amp; Sync</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Backup, restore, or share progress with friends on GitHub Pages.</p>
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-slate-800 dark:text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <div>
+            <h3 class="text-lg font-bold">GitHub Shared Sync</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Store <code class="font-mono">pushups-data.json</code> in your repo so everyone sees the same data.</p>
+          </div>
         </div>
-        <button data-close-modal="modalDataSync" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <button data-close-modal="modalGitHubSync" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -260,19 +256,105 @@
       </div>
 
       <div class="p-5 space-y-5 overflow-y-auto">
-        <!-- JSON File Backup -->
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 space-y-3">
-          <h4 class="text-sm font-bold">JSON Backup</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Download a backup file or import one to sync across devices.</p>
+        <!-- Auto-Detected GitHub Pages Notice -->
+        <div id="ghAutoDetectNote" class="hidden p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 text-xs text-indigo-800 dark:text-indigo-200 flex items-start gap-2">
+          <svg class="w-4 h-4 shrink-0 mt-0.5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>GitHub Pages repository automatically detected from your URL! Add your Personal Access Token below to enable editing.</span>
+        </div>
+
+        <!-- Connection Status Message Box -->
+        <div id="ghModalFeedback" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+
+        <!-- GitHub Config Form -->
+        <form id="ghConfigForm" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ghOwner" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Repository Owner</label>
+              <input type="text" id="ghOwner" placeholder="e.g., your-username" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="ghRepo" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Repository Name</label>
+              <input type="text" id="ghRepo" placeholder="e.g., pushup-challenge" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ghBranch" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Branch</label>
+              <input type="text" id="ghBranch" value="main" placeholder="main" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="ghPath" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Data File Path</label>
+              <input type="text" id="ghPath" value="pushups-data.json" placeholder="pushups-data.json" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="ghToken" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Personal Access Token (PAT)</label>
+              <span class="text-[11px] text-slate-400">Stored only in your browser</span>
+            </div>
+            <div class="relative">
+              <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... (leave blank for Read-Only)" class="w-full pl-3 pr-16 py-2 text-sm font-mono rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" id="btnToggleTokenVis" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 rounded-md">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="submit" id="btnTestConnect" class="py-2.5 px-4 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              Test &amp; Connect
+            </button>
+            <button type="button" id="btnPullLatest" class="py-2.5 px-4 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition">
+              Pull Latest from GitHub
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" id="btnPushLocal" class="py-2 px-3 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Push Local Data / Initialize File
+            </button>
+            <button type="button" id="btnDisconnectGH" class="py-2 px-3 text-xs font-semibold rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">
+              Disconnect / Use Local Only
+            </button>
+          </div>
+        </form>
+
+        <!-- Collapsible 4-Step Setup Guide -->
+        <details class="group rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 overflow-hidden">
+          <summary class="px-4 py-3 text-xs font-bold cursor-pointer flex items-center justify-between select-none">
+            <span>How to set up GitHub Shared Sync (4-Step Guide)</span>
+            <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <ol class="px-4 pb-4 pt-1 text-xs text-slate-600 dark:text-slate-300 space-y-2 list-decimal list-inside leading-relaxed border-t border-slate-200/70 dark:border-slate-700/70">
+            <li><strong>Host on GitHub Pages:</strong> Upload this <code class="font-mono">index.html</code> to a GitHub repository and enable GitHub Pages in <em>Settings &rarr; Pages</em>.</li>
+            <li><strong>Create a Fine-Grained Token:</strong> Go to <em>GitHub Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens</em> and click <strong>Generate new token</strong>.</li>
+            <li><strong>Set Minimal Permissions:</strong> Under <em>Repository access</em>, choose <strong>Only select repositories</strong> (pick this repo). Under <em>Repository permissions</em>, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
+            <li><strong>Share with Friends:</strong> Share your GitHub Pages URL and add friends as repo collaborators (so each uses their own token) or share the fine-grained token. Everyone will read &amp; write the exact same <code class="font-mono">pushups-data.json</code>!</li>
+          </ol>
+        </details>
+
+        <!-- Secondary Section: JSON Backup / Restore -->
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Local JSON Backup</h4>
+            <span id="lastUpdatedLabel" class="text-[11px] text-slate-400"></span>
+          </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btnExportJson" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" id="btnExportJson" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
               Export .json
             </button>
-            <label class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <label class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
               Import .json
@@ -280,67 +362,40 @@
             </label>
           </div>
         </div>
-
-        <!-- Share Link / Code -->
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 space-y-3">
-          <h4 class="text-sm font-bold">Share Snapshot with Friends</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Copy a shareable link or paste a friend's share code to load their progress.</p>
-          <div class="flex gap-2">
-            <button id="btnCopyShareLink" class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition">
-              Copy Share Link
-            </button>
-            <button id="btnCopyShareCode" class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-              Copy Share Code
-            </button>
-          </div>
-          <div class="flex gap-2 pt-1">
-            <input type="text" id="inputShareCode" placeholder="Paste share code here..." class="flex-1 px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button id="btnLoadShareCode" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 hover:opacity-90 transition shrink-0">
-              Load
-            </button>
-          </div>
-        </div>
-
-        <!-- Danger Zone: Reset / Clear -->
-        <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 space-y-3">
-          <h4 class="text-sm font-bold text-rose-700 dark:text-rose-400">Reset Options</h4>
-          <div class="flex flex-wrap gap-2">
-            <button id="btnResetDemo" class="flex-1 px-3 py-2 text-xs font-semibold rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
-              Reset Demo Data
-            </button>
-            <button id="btnClearAll" class="flex-1 px-3 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition">
-              Clear All Data
-            </button>
-          </div>
-          <div id="resetConfirmBox" class="hidden p-3 rounded-xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 flex items-center justify-between gap-2">
-            <span id="resetConfirmText" class="text-xs font-semibold text-rose-700 dark:text-rose-300">Are you sure?</span>
-            <div class="flex gap-1.5 shrink-0">
-              <button id="btnCancelReset" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800">Cancel</button>
-              <button id="btnConfirmReset" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-600 text-white">Confirm</button>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
-    <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-lg flex items-center gap-2">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 max-w-sm">
+    <div id="toastInner" class="pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg flex items-center gap-2.5">
       <span id="toastMessage">Saved!</span>
+      <button id="toastActionBtn" class="hidden underline font-bold shrink-0">Settings</button>
     </div>
   </div>
 
-  <!-- Hidden textarea for reliable clipboard copy -->
-  <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
-
   <script>
+    // =========================================================================
+    // OPTIONAL: Hardcode your GitHub repository details here so friends don't
+    // have to type them. NEVER hardcode your Personal Access Token (PAT) here!
+    // When hosted on https://<owner>.github.io/<repo>/, owner & repo are also
+    // detected automatically.
+    // =========================================================================
+    const DEFAULT_GITHUB_CONFIG = {
+      owner: '',
+      repo: '',
+      branch: 'main',
+      path: 'pushups-data.json',
+    };
+
     (function () {
       'use strict';
 
-      // ==================== CONSTANTS & CONFIGURATION ====================
-      const STORAGE_KEY = 'pushup_challenge_365_v1';
-      const THEME_KEY = 'pushup_challenge_365_theme';
+      // ==================== CONSTANTS ====================
+      const STORAGE_DATA_KEY = 'pushup_365_data_v2';
+      const STORAGE_GH_CFG_KEY = 'pushup_365_gh_config_v1';
+      const STORAGE_GH_PAT_KEY = 'pushup_365_gh_pat_v1';
+      const STORAGE_THEME_KEY = 'pushup_365_theme';
 
       const MONTH_NAMES = [
         'January', 'February', 'March', 'April', 'May', 'June',
@@ -352,35 +407,69 @@
       ];
       const WEEKDAYS_MON = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       const COLOR_SWATCHES = [
-        '#3B82F6', // Blue
-        '#EC4899', // Pink
-        '#10B981', // Emerald
-        '#F59E0B', // Amber
-        '#8B5CF6', // Violet
-        '#EF4444', // Red
-        '#06B6D4', // Cyan
-        '#F97316', // Orange
-        '#84CC16', // Lime
-        '#6366F1', // Indigo
+        '#3B82F6', '#EC4899', '#10B981', '#F59E0B', '#8B5CF6',
+        '#EF4444', '#06B6D4', '#F97316', '#84CC16', '#6366F1'
       ];
 
-      // ==================== STATE ====================
+      // ==================== APPLICATION STATE ====================
       let state = {
-        friends: [],
-        // logs structure: { "2027-01-01": ["friendId1", "friendId2"] }
-        logs: {},
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        users: [],
+        completions: {}, // { "2027-01-01": ["u_id1", "u_id2"] }
       };
 
-      // UI State
+      let ghConfig = {
+        owner: '',
+        repo: '',
+        branch: 'main',
+        path: 'pushups-data.json',
+        autoDetected: false,
+      };
+      let ghToken = '';
+
+      let syncState = {
+        status: 'local', // 'local' | 'readonly' | 'synced' | 'syncing' | 'error'
+        message: '',
+        remoteSha: null,
+        remoteFileExists: true,
+        isPulling: false,
+        isPushing: false,
+      };
+
+      // Conflict-safe mutation queue for debounced GitHub commits
+      let pendingMutations = [];
+      let pushDebounceTimer = null;
+
       let ui = {
-        activeTab: 'group', // 'group' or friendId
+        activeTab: 'group', // 'group' or userId
         viewMode: 'month',  // 'month' or 'year'
         year: 2027,
         month: 0,           // 0 = January
         selectedDateKey: null,
-        pendingDeleteFriendId: null,
-        pendingResetAction: null,
+        pendingDeleteUserId: null,
       };
+
+      // ==================== UTF-8 SAFE BASE64 HELPERS ====================
+      function encodeUtf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function decodeBase64ToUtf8(b64) {
+        const clean = (b64 || '').replace(/\s/g, '');
+        const binary = atob(clean);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder('utf-8').decode(bytes);
+      }
 
       // ==================== DATE & MATH HELPERS ====================
       function isLeapYear(year) {
@@ -395,9 +484,6 @@
         return new Date(year, monthIndex + 1, 0).getDate();
       }
 
-      /**
-       * Returns 1-based Day of Year (1 to 365/366) using UTC to avoid DST drift.
-       */
       function getDayOfYear(year, monthIndex, day) {
         const start = Date.UTC(year, 0, 1);
         const current = Date.UTC(year, monthIndex, day);
@@ -405,9 +491,7 @@
       }
 
       function formatDateKey(year, monthIndex, day) {
-        const m = String(monthIndex + 1).padStart(2, '0');
-        const d = String(day).padStart(2, '0');
-        return `${year}-${m}-${d}`;
+        return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       }
 
       function parseDateKey(dateKey) {
@@ -415,12 +499,8 @@
         return { year: y, monthIndex: m - 1, day: d };
       }
 
-      /**
-       * Returns Monday-based weekday index (0 = Mon, ..., 6 = Sun)
-       */
       function getMondayStartDayOfWeek(year, monthIndex, day) {
-        const jsDay = new Date(year, monthIndex, day).getDay(); // 0 = Sun
-        return (jsDay + 6) % 7;
+        return (new Date(year, monthIndex, day).getDay() + 6) % 7;
       }
 
       function getTodayKey() {
@@ -428,18 +508,15 @@
         return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
       }
 
-      /**
-       * Calculates optimal legible text color (#0f172a or #ffffff) for any hex background.
-       */
+      // WCAG-friendly luminance contrast check
       function getContrastText(hexColor) {
-        if (!hexColor) return '#ffffff';
-        const hex = hexColor.replace('#', '');
-        if (hex.length !== 6) return '#ffffff';
-        const r = parseInt(hex.substr(0, 2), 16);
-        const g = parseInt(hex.substr(2, 2), 16);
-        const b = parseInt(hex.substr(4, 2), 16);
-        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-        return yiq >= 150 ? '#0f172a' : '#ffffff';
+        if (!hexColor || !/^#[0-9A-Fa-f]{6}$/.test(hexColor)) return '#ffffff';
+        const r = parseInt(hexColor.slice(1, 3), 16) / 255;
+        const g = parseInt(hexColor.slice(3, 5), 16) / 255;
+        const b = parseInt(hexColor.slice(5, 7), 16) / 255;
+        const toLin = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+        const lum = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+        return lum > 0.36 ? '#0f172a' : '#ffffff';
       }
 
       function getInitials(name) {
@@ -449,155 +526,520 @@
       }
 
       function generateId() {
-        return 'f_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36).slice(-3);
+        return 'u_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36).slice(-3);
       }
 
-      // ==================== DEMO DATA & PERSISTENCE ====================
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str == null ? '' : String(str);
+        return div.innerHTML;
+      }
+
+      // ==================== DATA NORMALIZATION & DEMO SEED ====================
+      function normalizeData(raw) {
+        if (!raw || typeof raw !== 'object') {
+          return { version: 1, updatedAt: new Date().toISOString(), users: [], completions: {} };
+        }
+        // Support both v2 (users/completions) and legacy v1 (friends/logs)
+        const users = Array.isArray(raw.users)
+          ? raw.users
+          : (Array.isArray(raw.friends) ? raw.friends : []);
+        const completions = (raw.completions && typeof raw.completions === 'object')
+          ? raw.completions
+          : ((raw.logs && typeof raw.logs === 'object') ? raw.logs : {});
+
+        return {
+          version: 1,
+          updatedAt: raw.updatedAt || new Date().toISOString(),
+          users: users.map(u => ({
+            id: String(u.id || generateId()),
+            name: String(u.name || 'Friend'),
+            color: /^#[0-9A-Fa-f]{6}$/.test(u.color) ? u.color : '#3B82F6',
+          })),
+          completions: JSON.parse(JSON.stringify(completions)),
+        };
+      }
+
       function getDemoData() {
         return {
-          friends: [
-            { id: 'f_alex', name: 'Alex', color: '#3B82F6' },
-            { id: 'f_maya', name: 'Maya', color: '#EC4899' },
-            { id: 'f_sam', name: 'Sam', color: '#10B981' },
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          users: [
+            { id: 'u_alex', name: 'Alex', color: '#3B82F6' },
+            { id: 'u_maya', name: 'Maya', color: '#EC4899' },
+            { id: 'u_sam', name: 'Sam', color: '#10B981' },
           ],
-          logs: {
-            '2027-01-01': ['f_alex', 'f_maya', 'f_sam'],
-            '2027-01-02': ['f_alex', 'f_maya', 'f_sam'],
-            '2027-01-03': ['f_alex', 'f_maya'],
-            '2027-01-04': ['f_alex', 'f_sam'],
-            '2027-01-05': ['f_alex', 'f_maya', 'f_sam'],
-            '2027-01-06': ['f_maya', 'f_sam'],
-            '2027-01-07': ['f_alex', 'f_maya'],
+          completions: {
+            '2027-01-01': ['u_alex', 'u_maya', 'u_sam'],
+            '2027-01-02': ['u_alex', 'u_maya', 'u_sam'],
+            '2027-01-03': ['u_alex', 'u_maya'],
+            '2027-01-04': ['u_alex', 'u_sam'],
+            '2027-01-05': ['u_alex', 'u_maya', 'u_sam'],
           },
         };
       }
 
-      function saveState() {
+      function saveLocalData() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(state));
         } catch (e) {
-          console.error('Failed to save state:', e);
+          console.error('Failed to save local data:', e);
         }
       }
 
-      function loadState() {
-        // 1. Check URL hash for shared snapshot
-        if (window.location.hash && window.location.hash.startsWith('#share=')) {
-          try {
-            const encoded = window.location.hash.slice(7);
-            const decoded = decodeStateFromBase64(encoded);
-            if (decoded && Array.isArray(decoded.friends) && typeof decoded.logs === 'object') {
-              state = decoded;
-              saveState();
-              // Clean hash from URL
-              history.replaceState(null, '', window.location.pathname + window.location.search);
-              setTimeout(() => showToast('Loaded shared challenge snapshot!'), 300);
-              return;
-            }
-          } catch (e) {
-            console.warn('Invalid share hash ignored:', e);
-          }
-        }
-
-        // 2. Load from localStorage
+      function loadLocalData(seedDemoIfEmpty) {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_DATA_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.friends) && typeof parsed.logs === 'object') {
-              state = parsed;
-              return;
+            state = normalizeData(JSON.parse(raw));
+            return true;
+          }
+        } catch (e) {
+          console.error('Failed to load local data:', e);
+        }
+        if (seedDemoIfEmpty) {
+          state = getDemoData();
+          saveLocalData();
+        }
+        return false;
+      }
+
+      // ==================== GITHUB CONFIG & AUTO-DETECTION ====================
+      function isGitHubConfigured() {
+        return Boolean(ghConfig.owner && ghConfig.repo);
+      }
+
+      function detectGitHubPagesRepo() {
+        const host = window.location.hostname || '';
+        if (!host.endsWith('.github.io')) return null;
+        const owner = host.split('.')[0];
+        const pathParts = (window.location.pathname || '/').split('/').filter(Boolean);
+        const repo = pathParts.length > 0 ? pathParts[0] : `${owner}.github.io`;
+        return { owner, repo };
+      }
+
+      function loadGitHubConfig() {
+        ghToken = localStorage.getItem(STORAGE_GH_PAT_KEY) || '';
+        let saved = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_GH_CFG_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) { /* ignore */ }
+
+        if (saved && saved.disconnected) {
+          ghConfig = { owner: '', repo: '', branch: 'main', path: 'pushups-data.json', autoDetected: false };
+          return;
+        }
+
+        if (saved && saved.owner && saved.repo) {
+          ghConfig = {
+            owner: saved.owner.trim(),
+            repo: saved.repo.trim(),
+            branch: (saved.branch || 'main').trim(),
+            path: (saved.path || 'pushups-data.json').trim(),
+            autoDetected: false,
+          };
+          return;
+        }
+
+        if (DEFAULT_GITHUB_CONFIG.owner && DEFAULT_GITHUB_CONFIG.repo) {
+          ghConfig = {
+            owner: DEFAULT_GITHUB_CONFIG.owner.trim(),
+            repo: DEFAULT_GITHUB_CONFIG.repo.trim(),
+            branch: (DEFAULT_GITHUB_CONFIG.branch || 'main').trim(),
+            path: (DEFAULT_GITHUB_CONFIG.path || 'pushups-data.json').trim(),
+            autoDetected: false,
+          };
+          return;
+        }
+
+        const detected = detectGitHubPagesRepo();
+        if (detected) {
+          ghConfig = {
+            owner: detected.owner,
+            repo: detected.repo,
+            branch: DEFAULT_GITHUB_CONFIG.branch || 'main',
+            path: DEFAULT_GITHUB_CONFIG.path || 'pushups-data.json',
+            autoDetected: true,
+          };
+        }
+      }
+
+      function saveGitHubConfigToStorage(disconnected = false) {
+        try {
+          if (disconnected) {
+            localStorage.setItem(STORAGE_GH_CFG_KEY, JSON.stringify({ disconnected: true }));
+            localStorage.removeItem(STORAGE_GH_PAT_KEY);
+          } else {
+            localStorage.setItem(STORAGE_GH_CFG_KEY, JSON.stringify({
+              owner: ghConfig.owner,
+              repo: ghConfig.repo,
+              branch: ghConfig.branch,
+              path: ghConfig.path,
+            }));
+            if (ghToken) {
+              localStorage.setItem(STORAGE_GH_PAT_KEY, ghToken);
+            } else {
+              localStorage.removeItem(STORAGE_GH_PAT_KEY);
             }
           }
         } catch (e) {
-          console.error('Failed to load state:', e);
+          console.error('Failed to save GitHub config:', e);
+        }
+      }
+
+      // ==================== GITHUB REST API SYNC ENGINE ====================
+      function buildContentsUrl(includeRef = true) {
+        const cleanPath = ghConfig.path.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+        const base = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}`;
+        if (!includeRef) return base;
+        return `${base}?ref=${encodeURIComponent(ghConfig.branch)}&_t=${Date.now()}`;
+      }
+
+      function buildHeaders() {
+        const headers = {
+          'Accept': 'application/vnd.github+json',
+        };
+        if (ghToken) {
+          headers['Authorization'] = `Bearer ${ghToken}`;
+        }
+        return headers;
+      }
+
+      async function fetchRemoteFile() {
+        const res = await fetch(buildContentsUrl(true), {
+          method: 'GET',
+          headers: buildHeaders(),
+          cache: 'no-store',
+        });
+
+        if (res.status === 404) {
+          return { exists: false, sha: null, data: null };
         }
 
-        // 3. Fallback to demo data
-        state = getDemoData();
-        saveState();
+        // Graceful fallback to raw.githubusercontent.com if unauthenticated rate limit (403)
+        if (res.status === 403 && !ghToken) {
+          const cleanPath = ghConfig.path.replace(/^\/+/, '');
+          const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/${encodeURIComponent(ghConfig.branch)}/${cleanPath}?t=${Date.now()}`;
+          const rawRes = await fetch(rawUrl, { cache: 'no-store' });
+          if (rawRes.status === 404) {
+            return { exists: false, sha: null, data: null };
+          }
+          if (!rawRes.ok) {
+            throw new Error(`GitHub raw fallback failed (${rawRes.status})`);
+          }
+          const json = await rawRes.json();
+          return { exists: true, sha: null, data: normalizeData(json) };
+        }
+
+        if (!res.ok) {
+          let errMsg = `GitHub API error (${res.status})`;
+          try {
+            const errJson = await res.json();
+            if (errJson && errJson.message) errMsg = errJson.message;
+          } catch (_) { /* ignore */ }
+          throw new Error(errMsg);
+        }
+
+        const payload = await res.json();
+        const decodedText = decodeBase64ToUtf8(payload.content || '');
+        const parsed = JSON.parse(decodedText);
+        return {
+          exists: true,
+          sha: payload.sha || null,
+          data: normalizeData(parsed),
+        };
       }
 
-      function encodeStateToBase64(data) {
-        const json = JSON.stringify(data);
-        return btoa(unescape(encodeURIComponent(json)));
+      async function pullFromGitHub(options = { silent: false }) {
+        if (!isGitHubConfigured()) {
+          syncState.status = 'local';
+          renderSyncUI();
+          return false;
+        }
+        if (syncState.isPulling || syncState.isPushing) return false;
+
+        syncState.isPulling = true;
+        syncState.status = 'syncing';
+        renderSyncUI();
+
+        try {
+          const result = await fetchRemoteFile();
+          if (!result.exists) {
+            syncState.remoteFileExists = false;
+            syncState.remoteSha = null;
+            syncState.status = ghToken ? 'synced' : 'readonly';
+            syncState.message = `${ghConfig.path} not found in repo yet.`;
+            renderSyncUI();
+            renderBanner();
+            if (!options.silent) {
+              showToast(`"${ghConfig.path}" doesn't exist yet. It will be created on your first save!`);
+            }
+            return true;
+          }
+
+          syncState.remoteFileExists = true;
+          syncState.remoteSha = result.sha;
+          state = result.data;
+          saveLocalData();
+
+          syncState.status = ghToken ? 'synced' : 'readonly';
+          syncState.message = '';
+          renderAll();
+          if (!options.silent) {
+            showToast('Synced latest data from GitHub');
+          }
+          return true;
+        } catch (err) {
+          console.error('GitHub pull failed:', err);
+          syncState.status = 'error';
+          syncState.message = err.message || 'Could not reach GitHub';
+          renderSyncUI();
+          renderBanner();
+          if (!options.silent) {
+            showToast(`Sync error: ${syncState.message}`);
+          }
+          return false;
+        } finally {
+          syncState.isPulling = false;
+          renderSyncUI();
+        }
       }
 
-      function decodeStateFromBase64(str) {
-        const json = decodeURIComponent(escape(atob(str.trim())));
-        return JSON.parse(json);
+      // Pure mutation applier for optimistic updates & conflict-safe re-application
+      function applyMutation(targetState, mut) {
+        if (mut.type === 'toggle') {
+          if (!Array.isArray(targetState.completions[mut.dateKey])) {
+            targetState.completions[mut.dateKey] = [];
+          }
+          const arr = targetState.completions[mut.dateKey];
+          const idx = arr.indexOf(mut.userId);
+          if (mut.value && idx === -1) {
+            arr.push(mut.userId);
+          } else if (!mut.value && idx !== -1) {
+            arr.splice(idx, 1);
+          }
+          if (arr.length === 0) {
+            delete targetState.completions[mut.dateKey];
+          }
+        } else if (mut.type === 'upsertUser') {
+          const idx = targetState.users.findIndex(u => u.id === mut.user.id);
+          if (idx === -1) {
+            targetState.users.push({ ...mut.user });
+          } else {
+            targetState.users[idx] = { ...mut.user };
+          }
+        } else if (mut.type === 'deleteUser') {
+          targetState.users = targetState.users.filter(u => u.id !== mut.userId);
+          Object.keys(targetState.completions).forEach(k => {
+            targetState.completions[k] = targetState.completions[k].filter(id => id !== mut.userId);
+            if (targetState.completions[k].length === 0) {
+              delete targetState.completions[k];
+            }
+          });
+        }
+        targetState.updatedAt = new Date().toISOString();
+      }
+
+      function enqueueMutation(mut, commitSummary) {
+        // If connected to GitHub in Read-Only mode (no PAT), prompt user
+        if (isGitHubConfigured() && !ghToken) {
+          showToast('Read-Only mode: Add a GitHub Token to save changes.', {
+            actionText: 'GitHub Settings',
+            onAction: () => openGitHubModal(),
+          });
+          return false;
+        }
+
+        // Optimistic local update
+        applyMutation(state, mut);
+        saveLocalData();
+
+        // If GitHub is connected with PAT, queue debounced commit
+        if (isGitHubConfigured() && ghToken) {
+          pendingMutations.push({ mut, commitSummary });
+          clearTimeout(pushDebounceTimer);
+          pushDebounceTimer = setTimeout(() => flushMutationsToGitHub(0), 600);
+        }
+        return true;
+      }
+
+      async function putStateToGitHub(dataToPush, sha, commitMessage) {
+        const jsonStr = JSON.stringify(dataToPush, null, 2) + '\n';
+        const body = {
+          message: commitMessage,
+          content: encodeUtf8ToBase64(jsonStr),
+          branch: ghConfig.branch,
+        };
+        if (sha) {
+          body.sha = sha;
+        }
+
+        const res = await fetch(buildContentsUrl(false), {
+          method: 'PUT',
+          headers: {
+            ...buildHeaders(),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
+        });
+
+        return res;
+      }
+
+      async function flushMutationsToGitHub(retryCount = 0) {
+        if (!isGitHubConfigured() || !ghToken || pendingMutations.length === 0) return;
+        if (syncState.isPushing && retryCount === 0) return;
+
+        syncState.isPushing = true;
+        syncState.status = 'syncing';
+        renderSyncUI();
+
+        const batch = pendingMutations.slice();
+        const lastSummary = batch[batch.length - 1].commitSummary || `Update push-up tracker (${getTodayKey()})`;
+
+        try {
+          const res = await putStateToGitHub(state, syncState.remoteSha, lastSummary);
+
+          // Conflict (409) or stale SHA (422) -> fetch latest remote, re-apply batch, retry
+          if ((res.status === 409 || res.status === 422) && retryCount < 3) {
+            const fresh = await fetchRemoteFile();
+            const merged = fresh.exists ? fresh.data : { version: 1, updatedAt: new Date().toISOString(), users: [], completions: {} };
+            // Re-apply all currently pending mutations onto fresh remote state
+            pendingMutations.forEach(item => applyMutation(merged, item.mut));
+            state = merged;
+            syncState.remoteSha = fresh.sha;
+            syncState.remoteFileExists = fresh.exists;
+            saveLocalData();
+            renderAll();
+            return await flushMutationsToGitHub(retryCount + 1);
+          }
+
+          if (!res.ok) {
+            let errMsg = `Save failed (${res.status})`;
+            try {
+              const errJson = await res.json();
+              if (errJson && errJson.message) errMsg = errJson.message;
+            } catch (_) { /* ignore */ }
+            throw new Error(errMsg);
+          }
+
+          const resJson = await res.json();
+          syncState.remoteSha = resJson.content ? resJson.content.sha : syncState.remoteSha;
+          syncState.remoteFileExists = true;
+          syncState.status = 'synced';
+          syncState.message = '';
+
+          // Remove the flushed batch from pendingMutations
+          pendingMutations.splice(0, batch.length);
+          renderSyncUI();
+          renderBanner();
+
+          // If more clicks arrived while pushing, flush them now
+          if (pendingMutations.length > 0) {
+            syncState.isPushing = false;
+            return await flushMutationsToGitHub(0);
+          }
+        } catch (err) {
+          console.error('GitHub push failed:', err);
+          syncState.status = 'error';
+          syncState.message = err.message || 'Failed to save to GitHub';
+          renderSyncUI();
+          renderBanner();
+          showToast(`Save error: ${syncState.message}`);
+        } finally {
+          syncState.isPushing = false;
+          renderSyncUI();
+        }
+      }
+
+      async function forcePushLocalToGitHub() {
+        if (!isGitHubConfigured() || !ghToken) {
+          showModalFeedback('Please enter Repository Owner, Repo Name, and a Personal Access Token first.', 'error');
+          return;
+        }
+        syncState.isPushing = true;
+        syncState.status = 'syncing';
+        renderSyncUI();
+        showModalFeedback('Pushing local data to GitHub...', 'info');
+
+        try {
+          // Check latest SHA first so we don't hit 422 if file already exists
+          const check = await fetchRemoteFile();
+          state.updatedAt = new Date().toISOString();
+          const msg = check.exists
+            ? `Sync local push-up tracker data (${getTodayKey()})`
+            : `Initialize ${ghConfig.path} for 365 Push-Up Challenge`;
+
+          const res = await putStateToGitHub(state, check.sha, msg);
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson.message || `HTTP ${res.status}`);
+          }
+          const resJson = await res.json();
+          syncState.remoteSha = resJson.content ? resJson.content.sha : null;
+          syncState.remoteFileExists = true;
+          syncState.status = 'synced';
+          syncState.message = '';
+          pendingMutations = [];
+          saveLocalData();
+          renderAll();
+          showModalFeedback(`Successfully saved ${ghConfig.path} to ${ghConfig.owner}/${ghConfig.repo}!`, 'success');
+          showToast('Saved to GitHub!');
+        } catch (err) {
+          syncState.status = 'error';
+          syncState.message = err.message;
+          showModalFeedback(`Push failed: ${err.message}`, 'error');
+        } finally {
+          syncState.isPushing = false;
+          renderSyncUI();
+        }
       }
 
       // ==================== STATS CALCULATIONS ====================
-      function isCompleted(dateKey, friendId) {
-        return Array.isArray(state.logs[dateKey]) && state.logs[dateKey].includes(friendId);
+      function isCompleted(dateKey, userId) {
+        return Array.isArray(state.completions[dateKey]) && state.completions[dateKey].includes(userId);
       }
 
-      function toggleCompletion(dateKey, friendId) {
-        if (!Array.isArray(state.logs[dateKey])) {
-          state.logs[dateKey] = [];
-        }
-        const idx = state.logs[dateKey].indexOf(friendId);
-        if (idx === -1) {
-          state.logs[dateKey].push(friendId);
-        } else {
-          state.logs[dateKey].splice(idx, 1);
-          if (state.logs[dateKey].length === 0) {
-            delete state.logs[dateKey];
-          }
-        }
-        saveState();
-      }
-
-      function computeFriendStats(friendId, year) {
+      function computeUserStats(userId, year) {
         const totalDaysInYear = getDaysInYear(year);
         let totalPushups = 0;
         let daysCompleted = 0;
         let longestStreak = 0;
         let currentRun = 0;
-        let lastCompletedDayOfYear = 0;
-
-        // Track streak up to the latest completed day (or today if in current year)
-        const completedDaysSet = new Set();
+        let lastCompletedDoy = 0;
+        const completedSet = new Set();
 
         for (let m = 0; m < 12; m++) {
           const dim = getDaysInMonth(year, m);
           for (let d = 1; d <= dim; d++) {
             const key = formatDateKey(year, m, d);
             const doy = getDayOfYear(year, m, d);
-            if (isCompleted(key, friendId)) {
+            if (isCompleted(key, userId)) {
               daysCompleted++;
               totalPushups += doy;
-              completedDaysSet.add(doy);
+              completedSet.add(doy);
               currentRun++;
               if (currentRun > longestStreak) longestStreak = currentRun;
-              lastCompletedDayOfYear = doy;
+              lastCompletedDoy = doy;
             } else {
               currentRun = 0;
             }
           }
         }
 
-        // Calculate Current Streak:
-        // If viewing the current calendar year, count backwards from today (or yesterday if today isn't done yet).
-        // Otherwise, count backwards from the last completed day in that year.
         let currentStreak = 0;
         const now = new Date();
-        let anchorDoy = lastCompletedDayOfYear;
+        let anchorDoy = lastCompletedDoy;
         if (now.getFullYear() === year) {
           const todayDoy = getDayOfYear(year, now.getMonth(), now.getDate());
-          if (completedDaysSet.has(todayDoy)) {
-            anchorDoy = todayDoy;
-          } else if (completedDaysSet.has(todayDoy - 1)) {
-            anchorDoy = todayDoy - 1;
-          } else {
-            anchorDoy = 0;
-          }
+          if (completedSet.has(todayDoy)) anchorDoy = todayDoy;
+          else if (completedSet.has(todayDoy - 1)) anchorDoy = todayDoy - 1;
+          else anchorDoy = 0;
         }
-
         if (anchorDoy > 0) {
           let cursor = anchorDoy;
-          while (cursor >= 1 && completedDaysSet.has(cursor)) {
+          while (cursor >= 1 && completedSet.has(cursor)) {
             currentStreak++;
             cursor--;
           }
@@ -617,61 +1059,129 @@
         };
       }
 
-      // ==================== THEME ====================
+      // ==================== THEME & TOAST ====================
       function initTheme() {
-        const saved = localStorage.getItem(THEME_KEY);
+        const saved = localStorage.getItem(STORAGE_THEME_KEY);
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (saved === 'dark' || (!saved && prefersDark)) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
+        document.documentElement.classList.toggle('dark', saved === 'dark' || (!saved && prefersDark));
       }
 
       function toggleTheme() {
         const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
       }
 
-      // ==================== TOAST ====================
       let toastTimer = null;
-      function showToast(msg) {
+      function showToast(msg, opts = null) {
         const toast = document.getElementById('toast');
-        const toastMsg = document.getElementById('toastMessage');
-        toastMsg.textContent = msg;
+        const msgEl = document.getElementById('toastMessage');
+        const actionBtn = document.getElementById('toastActionBtn');
+
+        msgEl.textContent = msg;
+        if (opts && opts.actionText && opts.onAction) {
+          actionBtn.textContent = opts.actionText;
+          actionBtn.classList.remove('hidden');
+          actionBtn.onclick = () => {
+            opts.onAction();
+            toast.classList.add('opacity-0', 'translate-y-2');
+          };
+        } else {
+          actionBtn.classList.add('hidden');
+          actionBtn.onclick = null;
+        }
+
         toast.classList.remove('opacity-0', 'translate-y-2');
         toast.classList.add('opacity-100', 'translate-y-0');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           toast.classList.add('opacity-0', 'translate-y-2');
           toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 2600);
-      }
-
-      function copyToClipboard(text, successMsg) {
-        const helper = document.getElementById('clipboardHelper');
-        helper.value = text;
-        helper.select();
-        try {
-          document.execCommand('copy');
-          showToast(successMsg);
-        } catch (e) {
-          showToast('Could not copy automatically.');
-        }
+        }, opts ? 4500 : 2800);
       }
 
       // ==================== RENDERING ====================
       function renderAll() {
-        // Ensure activeTab still exists if a friend was deleted
-        if (ui.activeTab !== 'group' && !state.friends.some(f => f.id === ui.activeTab)) {
+        if (ui.activeTab !== 'group' && !state.users.some(u => u.id === ui.activeTab)) {
           ui.activeTab = 'group';
         }
-
+        renderSyncUI();
+        renderBanner();
         renderUserTabs();
         renderViewToggle();
         renderControls();
         renderStatsSection();
         renderCalendarContainer();
+      }
+
+      function renderSyncUI() {
+        const dot = document.getElementById('syncDot');
+        const label = document.getElementById('syncLabel');
+        const refreshBtn = document.getElementById('btnQuickRefresh');
+        const refreshIcon = document.getElementById('iconRefresh');
+
+        dot.className = 'w-2 h-2 rounded-full shrink-0';
+        refreshIcon.classList.remove('animate-spin-fast');
+
+        if (syncState.status === 'syncing') {
+          dot.classList.add('bg-amber-500', 'animate-pulse');
+          label.textContent = 'Syncing...';
+          refreshBtn.classList.remove('hidden');
+          refreshIcon.classList.add('animate-spin-fast');
+        } else if (syncState.status === 'synced') {
+          dot.classList.add('bg-emerald-500');
+          label.textContent = 'Synced with GitHub';
+          refreshBtn.classList.remove('hidden');
+        } else if (syncState.status === 'readonly') {
+          dot.classList.add('bg-sky-500');
+          label.textContent = 'Read-Only (GitHub)';
+          refreshBtn.classList.remove('hidden');
+        } else if (syncState.status === 'error') {
+          dot.classList.add('bg-rose-500');
+          label.textContent = 'Sync Error';
+          refreshBtn.classList.remove('hidden');
+        } else {
+          dot.classList.add('bg-slate-400');
+          label.textContent = 'Local Only';
+          refreshBtn.classList.add('hidden');
+        }
+      }
+
+      function renderBanner() {
+        const banner = document.getElementById('statusBanner');
+        if (isGitHubConfigured() && !syncState.remoteFileExists) {
+          banner.className = 'p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm';
+          banner.innerHTML = `
+            <div class="text-amber-900 dark:text-amber-200">
+              <strong>${escapeHtml(ghConfig.path)}</strong> doesn't exist in <code class="font-mono">${escapeHtml(ghConfig.owner)}/${escapeHtml(ghConfig.repo)}</code> yet.
+              ${ghToken ? 'It will be created automatically on your first change, or initialize it now.' : 'Add a Personal Access Token in GitHub Sync Settings to create it.'}
+            </div>
+            <button id="btnBannerInit" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shrink-0">
+              ${ghToken ? 'Initialize File in Repo' : 'Open GitHub Settings'}
+            </button>
+          `;
+          document.getElementById('btnBannerInit').addEventListener('click', () => {
+            if (ghToken) forcePushLocalToGitHub();
+            else openGitHubModal();
+          });
+          return;
+        }
+
+        if (syncState.status === 'error' && syncState.message) {
+          banner.className = 'p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm';
+          banner.innerHTML = `
+            <div class="text-rose-800 dark:text-rose-200">
+              <strong>GitHub Sync Error:</strong> ${escapeHtml(syncState.message)}
+            </div>
+            <button id="btnBannerSettings" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition shrink-0">
+              Check Settings
+            </button>
+          `;
+          document.getElementById('btnBannerSettings').addEventListener('click', openGitHubModal);
+          return;
+        }
+
+        banner.className = 'hidden';
+        banner.innerHTML = '';
       }
 
       function renderUserTabs() {
@@ -691,27 +1201,26 @@
           </button>
         `;
 
-        state.friends.forEach(friend => {
-          const active = ui.activeTab === friend.id;
-          const textColor = getContrastText(friend.color);
+        state.users.forEach(user => {
+          const active = ui.activeTab === user.id;
+          const textColor = getContrastText(user.color);
           const styleAttr = active
-            ? `background-color: ${friend.color}; color: ${textColor}; border-color: ${friend.color};`
+            ? `background-color: ${user.color}; color: ${textColor}; border-color: ${user.color};`
             : '';
 
           html += `
-            <button data-tab="${friend.id}" style="${styleAttr}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border ${
+            <button data-tab="${user.id}" style="${styleAttr}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border ${
               active
                 ? 'shadow-sm'
                 : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
             }">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${active ? textColor : friend.color};"></span>
-              <span>${escapeHtml(friend.name)}</span>
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${active ? textColor : user.color};"></span>
+              <span>${escapeHtml(user.name)}</span>
             </button>
           `;
         });
 
         container.innerHTML = html;
-
         container.querySelectorAll('button[data-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
             ui.activeTab = btn.dataset.tab;
@@ -772,9 +1281,9 @@
             ? 'Click any day to check off friends'
             : 'Click any day square to inspect or update friends';
         } else {
-          const friend = state.friends.find(f => f.id === ui.activeTab);
+          const user = state.users.find(u => u.id === ui.activeTab);
           hint.textContent = ui.viewMode === 'month'
-            ? `Click any day to toggle ${friend ? friend.name : ''}'s completion`
+            ? `Click any day to toggle ${user ? user.name : ''}'s completion`
             : 'Click any day square to toggle, or month title to zoom in';
         }
       }
@@ -783,8 +1292,7 @@
         const section = document.getElementById('statsSection');
 
         if (ui.activeTab === 'group') {
-          // Group Leaderboard
-          if (state.friends.length === 0) {
+          if (state.users.length === 0) {
             section.innerHTML = `
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 text-center">
                 <p class="text-sm text-slate-500 dark:text-slate-400">No friends added yet. Click <strong>Friends</strong> in the top bar to get started!</p>
@@ -793,24 +1301,24 @@
             return;
           }
 
-          const ranked = state.friends.map(f => ({
-            friend: f,
-            stats: computeFriendStats(f.id, ui.year),
+          const ranked = state.users.map(u => ({
+            user: u,
+            stats: computeUserStats(u.id, ui.year),
           })).sort((a, b) => b.stats.totalPushups - a.stats.totalPushups || b.stats.daysCompleted - a.stats.daysCompleted);
 
-          let cardsHtml = ranked.map((item, idx) => {
-            const { friend, stats } = item;
-            const textColor = getContrastText(friend.color);
+          const cardsHtml = ranked.map((item, idx) => {
+            const { user, stats } = item;
+            const textColor = getContrastText(user.color);
             return `
-              <div data-jump-friend="${friend.id}" class="cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition">
+              <div data-jump-user="${user.id}" class="cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-md transition">
                 <div class="flex items-center justify-between gap-2 mb-3">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 shadow-sm" style="background-color: ${friend.color}; color: ${textColor};">
-                      ${escapeHtml(getInitials(friend.name))}
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 shadow-sm" style="background-color: ${user.color}; color: ${textColor};">
+                      ${escapeHtml(getInitials(user.name))}
                     </span>
                     <div class="min-w-0">
-                      <div class="font-bold text-sm truncate group-hover:underline">${escapeHtml(friend.name)}</div>
-                      <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">#${idx + 1} in ${ui.year}</div>
+                      <div class="font-bold text-sm truncate group-hover:underline">${escapeHtml(user.name)}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">#${idx + 1} in ${ui.year} &bull; ${stats.completionPct}%</div>
                     </div>
                   </div>
                   <div class="text-right shrink-0">
@@ -819,7 +1327,7 @@
                   </div>
                 </div>
                 <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-2.5">
-                  <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.max(stats.completionPct, stats.daysCompleted > 0 ? 2 : 0)}%; background-color: ${friend.color};"></div>
+                  <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.max(stats.completionPct, stats.daysCompleted > 0 ? 2 : 0)}%; background-color: ${user.color};"></div>
                 </div>
                 <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 font-medium">
                   <span>${stats.daysCompleted} / ${stats.totalDaysInYear} days</span>
@@ -834,47 +1342,38 @@
             `;
           }).join('');
 
-          section.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-              ${cardsHtml}
-            </div>
-          `;
-
-          section.querySelectorAll('[data-jump-friend]').forEach(card => {
+          section.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">${cardsHtml}</div>`;
+          section.querySelectorAll('[data-jump-user]').forEach(card => {
             card.addEventListener('click', () => {
-              ui.activeTab = card.dataset.jumpFriend;
+              ui.activeTab = card.dataset.jumpUser;
               renderAll();
             });
           });
         } else {
-          // Individual User Stats
-          const friend = state.friends.find(f => f.id === ui.activeTab);
-          if (!friend) return;
-          const stats = computeFriendStats(friend.id, ui.year);
+          const user = state.users.find(u => u.id === ui.activeTab);
+          if (!user) return;
+          const stats = computeUserStats(user.id, ui.year);
 
           section.innerHTML = `
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <!-- Total Push-Ups -->
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-1.5 h-full" style="background-color: ${friend.color};"></div>
+                <div class="absolute top-0 left-0 w-1.5 h-full" style="background-color: ${user.color};"></div>
                 <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Push-Ups</div>
                 <div class="text-2xl sm:text-3xl font-extrabold mt-1 tabular-nums">${stats.totalPushups.toLocaleString()}</div>
                 <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">of ${stats.totalPossiblePushups.toLocaleString()} in ${ui.year}</div>
               </div>
 
-              <!-- Days Completed -->
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Days Completed</span>
-                  <span class="text-xs font-bold" style="color: ${friend.color};">${stats.completionPct}%</span>
+                  <span class="text-xs font-bold" style="color: ${user.color};">${stats.completionPct}%</span>
                 </div>
                 <div class="text-2xl sm:text-3xl font-extrabold mt-1 tabular-nums">${stats.daysCompleted} <span class="text-base font-semibold text-slate-400">/ ${stats.totalDaysInYear}</span></div>
                 <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2.5">
-                  <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.max(stats.completionPct, stats.daysCompleted > 0 ? 2 : 0)}%; background-color: ${friend.color};"></div>
+                  <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.max(stats.completionPct, stats.daysCompleted > 0 ? 2 : 0)}%; background-color: ${user.color};"></div>
                 </div>
               </div>
 
-              <!-- Current Streak -->
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
                 <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Current Streak</div>
                 <div class="text-2xl sm:text-3xl font-extrabold mt-1 tabular-nums flex items-baseline gap-1.5">
@@ -884,9 +1383,8 @@
                 <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Keep the momentum going!</div>
               </div>
 
-              <!-- Longest Streak -->
               <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
-                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Longest Streak</div>
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Best Streak</div>
                 <div class="text-2xl sm:text-3xl font-extrabold mt-1 tabular-nums flex items-baseline gap-1.5">
                   <span>${stats.longestStreak}</span>
                   <span class="text-sm font-semibold text-slate-400">${stats.longestStreak === 1 ? 'day' : 'days'}</span>
@@ -900,55 +1398,40 @@
 
       function renderCalendarContainer() {
         const container = document.getElementById('calendarContainer');
-        if (ui.viewMode === 'month') {
-          renderMonthCalendar(container);
-        } else {
-          renderYearOverview(container);
-        }
+        if (ui.viewMode === 'month') renderMonthCalendar(container);
+        else renderYearOverview(container);
       }
 
       function renderMonthCalendar(container) {
-        const year = ui.year;
-        const month = ui.month;
+        const { year, month } = ui;
         const daysInMonth = getDaysInMonth(year, month);
         const startOffset = getMondayStartDayOfWeek(year, month, 1);
         const todayKey = getTodayKey();
         const isGroup = ui.activeTab === 'group';
-        const activeFriend = isGroup ? null : state.friends.find(f => f.id === ui.activeTab);
+        const activeUser = isGroup ? null : state.users.find(u => u.id === ui.activeTab);
 
-        // Weekday headers
         let html = `<div class="grid grid-cols-7 gap-1.5 sm:gap-2.5 mb-2">`;
         WEEKDAYS_MON.forEach(wd => {
           html += `<div class="text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 py-1">${wd}</div>`;
         });
-        html += `</div>`;
+        html += `</div><div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">`;
 
-        // Days grid
-        html += `<div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">`;
-
-        // Leading empty cells
         for (let i = 0; i < startOffset; i++) {
-          html += `<div class="min-h-[76px] sm:min-h-[104px] rounded-xl bg-slate-50/50 dark:bg-slate-800/20 border border-transparent"></div>`;
+          html += `<div class="min-h-[76px] sm:min-h-[104px] rounded-xl bg-slate-50/50 dark:bg-slate-800/20"></div>`;
         }
 
-        // Actual days
         for (let day = 1; day <= daysInMonth; day++) {
           const dateKey = formatDateKey(year, month, day);
           const doy = getDayOfYear(year, month, day);
           const isToday = dateKey === todayKey;
-          const completedIds = state.logs[dateKey] || [];
+          const completedIds = state.completions[dateKey] || [];
 
           if (isGroup) {
-            // Group Month Cell
-            const badgesHtml = state.friends
-              .filter(f => completedIds.includes(f.id))
-              .map(f => {
-                const txt = getContrastText(f.color);
-                return `
-                  <span title="${escapeHtml(f.name)} completed" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold leading-none shadow-sm" style="background-color: ${f.color}; color: ${txt};">
-                    ${escapeHtml(getInitials(f.name))}
-                  </span>
-                `;
+            const badgesHtml = state.users
+              .filter(u => completedIds.includes(u.id))
+              .map(u => {
+                const txt = getContrastText(u.color);
+                return `<span title="${escapeHtml(u.name)} completed" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold leading-none shadow-sm" style="background-color: ${u.color}; color: ${txt};">${escapeHtml(getInitials(u.name))}</span>`;
               }).join('');
 
             html += `
@@ -968,13 +1451,10 @@
                 </div>
               </button>
             `;
-          } else if (activeFriend) {
-            // Individual Month Cell (direct toggle)
-            const done = completedIds.includes(activeFriend.id);
-            const txtColor = getContrastText(activeFriend.color);
-            const cellStyle = done
-              ? `background-color: ${activeFriend.color}; border-color: ${activeFriend.color}; color: ${txtColor};`
-              : '';
+          } else if (activeUser) {
+            const done = completedIds.includes(activeUser.id);
+            const txtColor = getContrastText(activeUser.color);
+            const cellStyle = done ? `background-color: ${activeUser.color}; border-color: ${activeUser.color}; color: ${txtColor};` : '';
 
             html += `
               <button data-toggle-day="${dateKey}" style="${cellStyle}" class="relative min-h-[76px] sm:min-h-[104px] p-1.5 sm:p-2.5 rounded-xl border text-left flex flex-col justify-between transition hover:shadow-md active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
@@ -986,22 +1466,14 @@
               }">
                 <div class="w-full flex items-start justify-between gap-1">
                   <span class="text-xs sm:text-sm font-bold">${day}</span>
-                  <span class="text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums ${
-                    done
-                      ? 'bg-black/15'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                  }">
+                  <span class="text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums ${done ? 'bg-black/15' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
                     ${doy}<span class="hidden md:inline"> reps</span>
                   </span>
                 </div>
                 <div class="flex items-center justify-end mt-2">
                   ${
                     done
-                      ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-black/15">
-                           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                           </svg>
-                         </span>`
+                      ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-black/15"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg></span>`
                       : `<span class="w-5 h-5 rounded-full border-2 border-dashed border-slate-200 dark:border-slate-700"></span>`
                   }
                 </div>
@@ -1013,17 +1485,19 @@
         html += `</div>`;
         container.innerHTML = html;
 
-        // Bind cell clicks
         if (isGroup) {
           container.querySelectorAll('button[data-day-key]').forEach(btn => {
             btn.addEventListener('click', () => openDayDetailModal(btn.dataset.dayKey));
           });
-        } else if (activeFriend) {
+        } else if (activeUser) {
           container.querySelectorAll('button[data-toggle-day]').forEach(btn => {
             btn.addEventListener('click', () => {
-              toggleCompletion(btn.dataset.toggleDay, activeFriend.id);
-              renderStatsSection();
-              renderCalendarContainer();
+              const dateKey = btn.dataset.toggleDay;
+              const nextVal = !isCompleted(dateKey, activeUser.id);
+              if (enqueueMutation({ type: 'toggle', dateKey, userId: activeUser.id, value: nextVal }, `Update ${activeUser.name} (${dateKey})`)) {
+                renderStatsSection();
+                renderCalendarContainer();
+              }
             });
           });
         }
@@ -1033,8 +1507,8 @@
         const year = ui.year;
         const todayKey = getTodayKey();
         const isGroup = ui.activeTab === 'group';
-        const activeFriend = isGroup ? null : state.friends.find(f => f.id === ui.activeTab);
-        const totalFriends = state.friends.length;
+        const activeUser = isGroup ? null : state.users.find(u => u.id === ui.activeTab);
+        const totalUsers = state.users.length;
 
         let html = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">`;
 
@@ -1045,9 +1519,7 @@
           html += `
             <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60">
               <div class="flex items-center justify-between mb-2.5">
-                <button data-zoom-month="${m}" class="text-sm font-bold hover:text-indigo-600 dark:hover:text-indigo-400 transition">
-                  ${MONTH_NAMES[m]}
-                </button>
+                <button data-zoom-month="${m}" class="text-sm font-bold hover:text-indigo-600 dark:hover:text-indigo-400 transition">${MONTH_NAMES[m]}</button>
                 <span class="text-[11px] font-medium text-slate-400">${MONTH_SHORT[m]} ${year}</span>
               </div>
               <div class="grid grid-cols-7 gap-1 mb-1">
@@ -1056,15 +1528,13 @@
               <div class="grid grid-cols-7 gap-1">
           `;
 
-          for (let i = 0; i < startOffset; i++) {
-            html += `<div class="aspect-square"></div>`;
-          }
+          for (let i = 0; i < startOffset; i++) html += `<div class="aspect-square"></div>`;
 
           for (let d = 1; d <= daysInMonth; d++) {
             const dateKey = formatDateKey(year, m, d);
             const doy = getDayOfYear(year, m, d);
             const isToday = dateKey === todayKey;
-            const completedIds = (state.logs[dateKey] || []).filter(id => state.friends.some(f => f.id === id));
+            const completedIds = (state.completions[dateKey] || []).filter(id => state.users.some(u => u.id === id));
 
             if (isGroup) {
               const count = completedIds.length;
@@ -1072,58 +1542,45 @@
               let bgClass = 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
 
               if (count === 1) {
-                const f = state.friends.find(fr => fr.id === completedIds[0]);
-                if (f) {
-                  bgStyle = `background-color: ${f.color}; color: ${getContrastText(f.color)};`;
+                const u = state.users.find(usr => usr.id === completedIds[0]);
+                if (u) {
+                  bgStyle = `background-color: ${u.color}; color: ${getContrastText(u.color)};`;
                   bgClass = '';
                 }
               } else if (count > 1) {
-                const ratio = totalFriends > 0 ? count / totalFriends : 1;
-                if (ratio >= 1) {
-                  bgClass = 'bg-indigo-600 text-white';
-                } else {
-                  bgClass = 'bg-indigo-400 dark:bg-indigo-500 text-white';
-                }
+                const ratio = totalUsers > 0 ? count / totalUsers : 1;
+                bgClass = ratio >= 1 ? 'bg-indigo-600 text-white' : 'bg-indigo-400 dark:bg-indigo-500 text-white';
               }
 
               const names = completedIds.map(id => {
-                const f = state.friends.find(fr => fr.id === id);
-                return f ? f.name : '';
+                const u = state.users.find(usr => usr.id === id);
+                return u ? u.name : '';
               }).filter(Boolean).join(', ');
 
               const tooltip = `${MONTH_SHORT[m]} ${d} (Day ${doy} - ${doy} push-ups)${names ? ': ' + names : ''}`;
-
               html += `
-                <button data-year-day="${dateKey}" title="${escapeHtml(tooltip)}" style="${bgStyle}" class="aspect-square rounded-md text-[10px] font-bold flex items-center justify-center transition hover:scale-110 ${bgClass} ${
-                  isToday ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900' : ''
-                }">
+                <button data-year-day="${dateKey}" title="${escapeHtml(tooltip)}" style="${bgStyle}" class="aspect-square rounded-md text-[10px] font-bold flex items-center justify-center transition hover:scale-110 ${bgClass} ${isToday ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900' : ''}">
                   ${d}
                 </button>
               `;
-            } else if (activeFriend) {
-              const done = completedIds.includes(activeFriend.id);
-              const styleAttr = done
-                ? `background-color: ${activeFriend.color}; color: ${getContrastText(activeFriend.color)};`
-                : '';
+            } else if (activeUser) {
+              const done = completedIds.includes(activeUser.id);
+              const styleAttr = done ? `background-color: ${activeUser.color}; color: ${getContrastText(activeUser.color)};` : '';
               const tooltip = `${MONTH_SHORT[m]} ${d} (Day ${doy} - ${doy} push-ups) - ${done ? 'Completed' : 'Not completed'}`;
 
               html += `
-                <button data-year-toggle="${dateKey}" title="${escapeHtml(tooltip)}" style="${styleAttr}" class="aspect-square rounded-md text-[10px] font-bold flex items-center justify-center transition hover:scale-110 ${
-                  done ? '' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-                } ${isToday ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900' : ''}">
+                <button data-year-toggle="${dateKey}" title="${escapeHtml(tooltip)}" style="${styleAttr}" class="aspect-square rounded-md text-[10px] font-bold flex items-center justify-center transition hover:scale-110 ${done ? '' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400'} ${isToday ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900' : ''}">
                   ${d}
                 </button>
               `;
             }
           }
-
           html += `</div></div>`;
         }
 
         html += `</div>`;
         container.innerHTML = html;
 
-        // Bind events
         container.querySelectorAll('button[data-zoom-month]').forEach(btn => {
           btn.addEventListener('click', () => {
             ui.month = Number(btn.dataset.zoomMonth);
@@ -1136,18 +1593,21 @@
           container.querySelectorAll('button[data-year-day]').forEach(btn => {
             btn.addEventListener('click', () => openDayDetailModal(btn.dataset.yearDay));
           });
-        } else if (activeFriend) {
+        } else if (activeUser) {
           container.querySelectorAll('button[data-year-toggle]').forEach(btn => {
             btn.addEventListener('click', () => {
-              toggleCompletion(btn.dataset.yearToggle, activeFriend.id);
-              renderStatsSection();
-              renderCalendarContainer();
+              const dateKey = btn.dataset.yearToggle;
+              const nextVal = !isCompleted(dateKey, activeUser.id);
+              if (enqueueMutation({ type: 'toggle', dateKey, userId: activeUser.id, value: nextVal }, `Update ${activeUser.name} (${dateKey})`)) {
+                renderStatsSection();
+                renderCalendarContainer();
+              }
             });
           });
         }
       }
 
-      // ==================== MODAL: DAY DETAIL (GROUP) ====================
+      // ==================== MODAL: DAY DETAIL ====================
       function openDayDetailModal(dateKey) {
         ui.selectedDateKey = dateKey;
         const { year, monthIndex, day } = parseDateKey(dateKey);
@@ -1156,7 +1616,6 @@
 
         document.getElementById('dayDetailTitle').textContent = `${MONTH_NAMES[monthIndex]} ${day}, ${year}`;
         document.getElementById('dayDetailSubtitle').textContent = `Day ${doy} of ${totalDays} • Goal: ${doy} ${doy === 1 ? 'push-up' : 'push-ups'}`;
-
         renderDayDetailList();
         openModal('modalDayDetail');
       }
@@ -1166,25 +1625,23 @@
         const dateKey = ui.selectedDateKey;
         if (!dateKey) return;
 
-        if (state.friends.length === 0) {
+        if (state.users.length === 0) {
           list.innerHTML = `<p class="text-sm text-slate-500 text-center py-4">No friends added yet. Add friends to track progress!</p>`;
           return;
         }
 
-        list.innerHTML = state.friends.map(friend => {
-          const done = isCompleted(dateKey, friend.id);
-          const txt = getContrastText(friend.color);
+        list.innerHTML = state.users.map(user => {
+          const done = isCompleted(dateKey, user.id);
+          const txt = getContrastText(user.color);
           return `
-            <button data-detail-toggle="${friend.id}" class="w-full flex items-center justify-between p-3 rounded-xl border transition ${
-              done
-                ? 'border-transparent shadow-sm'
-                : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800'
-            }" style="${done ? `background-color: ${friend.color}; color: ${txt};` : ''}">
+            <button data-detail-toggle="${user.id}" class="w-full flex items-center justify-between p-3 rounded-xl border transition ${
+              done ? 'border-transparent shadow-sm' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }" style="${done ? `background-color: ${user.color}; color: ${txt};` : ''}">
               <div class="flex items-center gap-3">
-                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold" style="background-color: ${done ? 'rgba(0,0,0,0.15)' : friend.color}; color: ${done ? txt : getContrastText(friend.color)};">
-                  ${escapeHtml(getInitials(friend.name))}
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold" style="background-color: ${done ? 'rgba(0,0,0,0.15)' : user.color}; color: ${done ? txt : getContrastText(user.color)};">
+                  ${escapeHtml(getInitials(user.name))}
                 </span>
-                <span class="font-bold text-sm">${escapeHtml(friend.name)}</span>
+                <span class="font-bold text-sm">${escapeHtml(user.name)}</span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-xs font-semibold ${done ? 'opacity-90' : 'text-slate-400'}">${done ? 'Completed' : 'Tap to mark'}</span>
@@ -1198,15 +1655,28 @@
 
         list.querySelectorAll('button[data-detail-toggle]').forEach(btn => {
           btn.addEventListener('click', () => {
-            toggleCompletion(dateKey, btn.dataset.detailToggle);
-            renderDayDetailList();
-            renderStatsSection();
-            renderCalendarContainer();
+            const userId = btn.dataset.detailToggle;
+            const user = state.users.find(u => u.id === userId);
+            const nextVal = !isCompleted(dateKey, userId);
+            if (enqueueMutation({ type: 'toggle', dateKey, userId, value: nextVal }, `Update ${user ? user.name : 'friend'} (${dateKey})`)) {
+              renderDayDetailList();
+              renderStatsSection();
+              renderCalendarContainer();
+            }
           });
         });
       }
 
       // ==================== MODAL: MANAGE FRIENDS ====================
+      function syncColorInputs(hex) {
+        const clean = hex.toUpperCase();
+        if (/^#[0-9A-F]{6}$/.test(clean)) {
+          document.getElementById('friendColorInput').value = clean;
+          document.getElementById('friendHexInput').value = clean;
+          renderColorSwatches();
+        }
+      }
+
       function renderColorSwatches() {
         const container = document.getElementById('colorSwatches');
         const currentColor = document.getElementById('friendColorInput').value.toUpperCase();
@@ -1221,55 +1691,50 @@
         }).join('');
 
         container.querySelectorAll('button[data-swatch]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            document.getElementById('friendColorInput').value = btn.dataset.swatch;
-            renderColorSwatches();
-          });
+          btn.addEventListener('click', () => syncColorInputs(btn.dataset.swatch));
         });
       }
 
       function resetFriendForm() {
         document.getElementById('editFriendId').value = '';
         document.getElementById('friendNameInput').value = '';
-        // Pick a color not yet used if possible
-        const usedColors = new Set(state.friends.map(f => f.color.toUpperCase()));
+        const usedColors = new Set(state.users.map(u => u.color.toUpperCase()));
         const nextColor = COLOR_SWATCHES.find(c => !usedColors.has(c.toUpperCase())) || COLOR_SWATCHES[0];
-        document.getElementById('friendColorInput').value = nextColor;
+        syncColorInputs(nextColor);
         document.getElementById('friendFormTitle').textContent = 'Add New Friend';
         document.getElementById('btnSubmitFriend').textContent = 'Add Friend';
         document.getElementById('btnCancelEditFriend').classList.add('hidden');
-        renderColorSwatches();
       }
 
       function renderFriendsManageList() {
         const list = document.getElementById('friendsManageList');
-        if (state.friends.length === 0) {
+        if (state.users.length === 0) {
           list.innerHTML = `<p class="text-xs text-slate-500 py-3 text-center">No friends yet. Add one above!</p>`;
           return;
         }
 
-        list.innerHTML = state.friends.map(friend => {
-          const txt = getContrastText(friend.color);
-          const isConfirmingDelete = ui.pendingDeleteFriendId === friend.id;
+        list.innerHTML = state.users.map(user => {
+          const txt = getContrastText(user.color);
+          const isConfirming = ui.pendingDeleteUserId === user.id;
           return `
             <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0" style="background-color: ${friend.color}; color: ${txt};">
-                  ${escapeHtml(getInitials(friend.name))}
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0" style="background-color: ${user.color}; color: ${txt};">
+                  ${escapeHtml(getInitials(user.name))}
                 </span>
-                <span class="font-semibold text-sm truncate">${escapeHtml(friend.name)}</span>
+                <span class="font-semibold text-sm truncate">${escapeHtml(user.name)}</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${
-                  isConfirmingDelete
+                  isConfirming
                     ? `
                       <span class="text-xs font-semibold text-rose-600 dark:text-rose-400 mr-1">Delete?</span>
-                      <button data-confirm-delete="${friend.id}" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 transition">Yes</button>
+                      <button data-confirm-delete="${user.id}" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 transition">Yes</button>
                       <button data-cancel-delete="1" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">No</button>
                     `
                     : `
-                      <button data-edit-friend="${friend.id}" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Edit</button>
-                      <button data-delete-friend="${friend.id}" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">Delete</button>
+                      <button data-edit-user="${user.id}" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Edit</button>
+                      <button data-delete-user="${user.id}" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">Delete</button>
                     `
                 }
               </div>
@@ -1277,55 +1742,83 @@
           `;
         }).join('');
 
-        list.querySelectorAll('button[data-edit-friend]').forEach(btn => {
+        list.querySelectorAll('button[data-edit-user]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const friend = state.friends.find(f => f.id === btn.dataset.editFriend);
-            if (!friend) return;
-            ui.pendingDeleteFriendId = null;
-            document.getElementById('editFriendId').value = friend.id;
-            document.getElementById('friendNameInput').value = friend.name;
-            document.getElementById('friendColorInput').value = friend.color;
-            document.getElementById('friendFormTitle').textContent = `Edit ${friend.name}`;
+            const user = state.users.find(u => u.id === btn.dataset.editUser);
+            if (!user) return;
+            ui.pendingDeleteUserId = null;
+            document.getElementById('editFriendId').value = user.id;
+            document.getElementById('friendNameInput').value = user.name;
+            syncColorInputs(user.color);
+            document.getElementById('friendFormTitle').textContent = `Edit ${user.name}`;
             document.getElementById('btnSubmitFriend').textContent = 'Save Changes';
             document.getElementById('btnCancelEditFriend').classList.remove('hidden');
-            renderColorSwatches();
             document.getElementById('friendNameInput').focus();
           });
         });
 
-        list.querySelectorAll('button[data-delete-friend]').forEach(btn => {
+        list.querySelectorAll('button[data-delete-user]').forEach(btn => {
           btn.addEventListener('click', () => {
-            ui.pendingDeleteFriendId = btn.dataset.deleteFriend;
+            ui.pendingDeleteUserId = btn.dataset.deleteUser;
             renderFriendsManageList();
           });
         });
 
         list.querySelectorAll('button[data-cancel-delete]').forEach(btn => {
           btn.addEventListener('click', () => {
-            ui.pendingDeleteFriendId = null;
+            ui.pendingDeleteUserId = null;
             renderFriendsManageList();
           });
         });
 
         list.querySelectorAll('button[data-confirm-delete]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const id = btn.dataset.confirmDelete;
-            state.friends = state.friends.filter(f => f.id !== id);
-            // Clean up logs for deleted friend
-            Object.keys(state.logs).forEach(k => {
-              state.logs[k] = state.logs[k].filter(fid => fid !== id);
-              if (state.logs[k].length === 0) delete state.logs[k];
-            });
-            ui.pendingDeleteFriendId = null;
-            if (document.getElementById('editFriendId').value === id) {
-              resetFriendForm();
+            const userId = btn.dataset.confirmDelete;
+            const user = state.users.find(u => u.id === userId);
+            if (enqueueMutation({ type: 'deleteUser', userId }, `Remove friend ${user ? user.name : ''}`)) {
+              ui.pendingDeleteUserId = null;
+              if (document.getElementById('editFriendId').value === userId) resetFriendForm();
+              renderFriendsManageList();
+              renderAll();
+              showToast('Friend removed');
             }
-            saveState();
-            renderFriendsManageList();
-            renderAll();
-            showToast('Friend removed');
           });
         });
+      }
+
+      // ==================== MODAL: GITHUB SYNC ====================
+      function showModalFeedback(msg, type = 'info') {
+        const box = document.getElementById('ghModalFeedback');
+        box.className = 'p-3 rounded-xl text-xs font-medium border';
+        if (type === 'success') {
+          box.classList.add('bg-emerald-50', 'dark:bg-emerald-950/40', 'border-emerald-200', 'dark:border-emerald-900/60', 'text-emerald-800', 'dark:text-emerald-200');
+        } else if (type === 'error') {
+          box.classList.add('bg-rose-50', 'dark:bg-rose-950/40', 'border-rose-200', 'dark:border-rose-900/60', 'text-rose-800', 'dark:text-rose-200');
+        } else {
+          box.classList.add('bg-slate-100', 'dark:bg-slate-800', 'border-slate-200', 'dark:border-slate-700', 'text-slate-700', 'dark:text-slate-200');
+        }
+        box.textContent = msg;
+      }
+
+      function openGitHubModal() {
+        document.getElementById('ghOwner').value = ghConfig.owner || '';
+        document.getElementById('ghRepo').value = ghConfig.repo || '';
+        document.getElementById('ghBranch').value = ghConfig.branch || 'main';
+        document.getElementById('ghPath').value = ghConfig.path || 'pushups-data.json';
+        document.getElementById('ghToken').value = ghToken || '';
+        document.getElementById('ghToken').type = 'password';
+        document.getElementById('btnToggleTokenVis').textContent = 'Show';
+
+        const autoNote = document.getElementById('ghAutoDetectNote');
+        autoNote.classList.toggle('hidden', !ghConfig.autoDetected);
+
+        const fb = document.getElementById('ghModalFeedback');
+        fb.classList.add('hidden');
+
+        const updatedEl = document.getElementById('lastUpdatedLabel');
+        updatedEl.textContent = state.updatedAt ? `Updated ${new Date(state.updatedAt).toLocaleString()}` : '';
+
+        openModal('modalGitHubSync');
       }
 
       // ==================== MODAL HELPERS ====================
@@ -1341,58 +1834,27 @@
         el.classList.remove('flex');
       }
 
-      function escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
-      }
-
       // ==================== EVENT LISTENERS ====================
       function bindEvents() {
-        // Theme Toggle
         document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+        document.getElementById('btnSyncStatus').addEventListener('click', openGitHubModal);
+        document.getElementById('btnQuickRefresh').addEventListener('click', () => pullFromGitHub({ silent: false }));
 
-        // View Mode Toggle
-        document.getElementById('btnViewMonth').addEventListener('click', () => {
-          ui.viewMode = 'month';
-          renderAll();
-        });
-        document.getElementById('btnViewYear').addEventListener('click', () => {
-          ui.viewMode = 'year';
-          renderAll();
-        });
+        document.getElementById('btnViewMonth').addEventListener('click', () => { ui.viewMode = 'month'; renderAll(); });
+        document.getElementById('btnViewYear').addEventListener('click', () => { ui.viewMode = 'year'; renderAll(); });
 
-        // Month & Year Controls
         document.getElementById('btnPrevMonth').addEventListener('click', () => {
-          if (ui.month === 0) {
-            ui.month = 11;
-            ui.year = Math.max(2025, ui.year - 1);
-          } else {
-            ui.month--;
-          }
+          if (ui.month === 0) { ui.month = 11; ui.year = Math.max(2025, ui.year - 1); }
+          else ui.month--;
           renderAll();
         });
-
         document.getElementById('btnNextMonth').addEventListener('click', () => {
-          if (ui.month === 11) {
-            ui.month = 0;
-            ui.year = Math.min(2030, ui.year + 1);
-          } else {
-            ui.month++;
-          }
+          if (ui.month === 11) { ui.month = 0; ui.year = Math.min(2030, ui.year + 1); }
+          else ui.month++;
           renderAll();
         });
-
-        document.getElementById('selectMonth').addEventListener('change', (e) => {
-          ui.month = Number(e.target.value);
-          renderAll();
-        });
-
-        document.getElementById('selectYear').addEventListener('change', (e) => {
-          ui.year = Number(e.target.value);
-          renderAll();
-        });
-
+        document.getElementById('selectMonth').addEventListener('change', e => { ui.month = Number(e.target.value); renderAll(); });
+        document.getElementById('selectYear').addEventListener('change', e => { ui.year = Number(e.target.value); renderAll(); });
         document.getElementById('btnToday').addEventListener('click', () => {
           const now = new Date();
           ui.year = Math.min(2030, Math.max(2025, now.getFullYear()));
@@ -1400,59 +1862,102 @@
           renderAll();
         });
 
-        // Open Manage Friends Modal
+        // Manage Friends Modal
         document.getElementById('btnManageFriends').addEventListener('click', () => {
-          ui.pendingDeleteFriendId = null;
+          ui.pendingDeleteUserId = null;
           resetFriendForm();
           renderFriendsManageList();
           openModal('modalManageFriends');
         });
-
-        // Friend Color Picker change
-        document.getElementById('friendColorInput').addEventListener('input', renderColorSwatches);
-
-        // Cancel Edit Friend
+        document.getElementById('friendColorInput').addEventListener('input', e => syncColorInputs(e.target.value));
+        document.getElementById('friendHexInput').addEventListener('input', e => {
+          const val = e.target.value.trim();
+          if (/^#[0-9A-Fa-f]{6}$/.test(val)) syncColorInputs(val);
+        });
         document.getElementById('btnCancelEditFriend').addEventListener('click', resetFriendForm);
 
-        // Submit Friend Form (Add / Edit)
-        document.getElementById('friendForm').addEventListener('submit', (e) => {
+        document.getElementById('friendForm').addEventListener('submit', e => {
           e.preventDefault();
           const name = document.getElementById('friendNameInput').value.trim();
           const color = document.getElementById('friendColorInput').value;
           const editId = document.getElementById('editFriendId').value;
-
           if (!name) return;
 
-          if (editId) {
-            const friend = state.friends.find(f => f.id === editId);
-            if (friend) {
-              friend.name = name;
-              friend.color = color;
-              showToast(`Updated ${name}`);
-            }
-          } else {
-            state.friends.push({
-              id: generateId(),
-              name,
-              color,
-            });
-            showToast(`Added ${name}`);
+          const userObj = { id: editId || generateId(), name, color };
+          const summary = editId ? `Update friend ${name}` : `Add friend ${name}`;
+          if (enqueueMutation({ type: 'upsertUser', user: userObj }, summary)) {
+            resetFriendForm();
+            renderFriendsManageList();
+            renderAll();
+            showToast(editId ? `Updated ${name}` : `Added ${name}`);
+          }
+        });
+
+        // GitHub Sync Modal
+        document.getElementById('btnToggleTokenVis').addEventListener('click', () => {
+          const inp = document.getElementById('ghToken');
+          const btn = document.getElementById('btnToggleTokenVis');
+          const isPwd = inp.type === 'password';
+          inp.type = isPwd ? 'text' : 'password';
+          btn.textContent = isPwd ? 'Hide' : 'Show';
+        });
+
+        document.getElementById('ghConfigForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const owner = document.getElementById('ghOwner').value.trim();
+          const repo = document.getElementById('ghRepo').value.trim();
+          const branch = document.getElementById('ghBranch').value.trim() || 'main';
+          const path = document.getElementById('ghPath').value.trim() || 'pushups-data.json';
+          const token = document.getElementById('ghToken').value.trim();
+
+          if (!owner || !repo) {
+            showModalFeedback('Please enter both Repository Owner and Repository Name.', 'error');
+            return;
           }
 
-          saveState();
-          resetFriendForm();
-          renderFriendsManageList();
+          ghConfig = { owner, repo, branch, path, autoDetected: false };
+          ghToken = token;
+          saveGitHubConfigToStorage(false);
+
+          showModalFeedback('Connecting to GitHub...', 'info');
+          const ok = await pullFromGitHub({ silent: true });
+          if (ok) {
+            if (!syncState.remoteFileExists) {
+              showModalFeedback(`Connected to ${owner}/${repo}! "${path}" does not exist yet — click "Push Local Data / Initialize File" to create it.`, 'info');
+            } else {
+              showModalFeedback(`Connected to ${owner}/${repo} (${ghToken ? 'Read & Write' : 'Read-Only'}).`, 'success');
+              showToast('Connected to GitHub!');
+            }
+          } else {
+            showModalFeedback(`Connection failed: ${syncState.message}`, 'error');
+          }
+        });
+
+        document.getElementById('btnPullLatest').addEventListener('click', async () => {
+          if (!isGitHubConfigured()) {
+            showModalFeedback('Connect to a repository first.', 'error');
+            return;
+          }
+          showModalFeedback('Pulling latest data from GitHub...', 'info');
+          const ok = await pullFromGitHub({ silent: true });
+          if (ok) showModalFeedback('Pulled latest data from GitHub!', 'success');
+          else showModalFeedback(`Pull failed: ${syncState.message}`, 'error');
+        });
+
+        document.getElementById('btnPushLocal').addEventListener('click', forcePushLocalToGitHub);
+
+        document.getElementById('btnDisconnectGH').addEventListener('click', () => {
+          ghConfig = { owner: '', repo: '', branch: 'main', path: 'pushups-data.json', autoDetected: false };
+          ghToken = '';
+          syncState = { status: 'local', message: '', remoteSha: null, remoteFileExists: true, isPulling: false, isPushing: false };
+          pendingMutations = [];
+          saveGitHubConfigToStorage(true);
           renderAll();
+          closeModal('modalGitHubSync');
+          showToast('Switched to Local Only mode');
         });
 
-        // Open Data / Sync Modal
-        document.getElementById('btnDataSync').addEventListener('click', () => {
-          document.getElementById('resetConfirmBox').classList.add('hidden');
-          ui.pendingResetAction = null;
-          openModal('modalDataSync');
-        });
-
-        // Export JSON
+        // JSON Export / Import Backup
         document.getElementById('btnExportJson').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
@@ -1466,124 +1971,67 @@
           showToast('Backup exported!');
         });
 
-        // Import JSON
-        document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        document.getElementById('inputImportJson').addEventListener('change', e => {
           const file = e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = (ev) => {
+          reader.onload = ev => {
             try {
-              const parsed = JSON.parse(ev.target.result);
-              if (parsed && Array.isArray(parsed.friends) && typeof parsed.logs === 'object') {
-                state = parsed;
-                saveState();
-                renderAll();
-                closeModal('modalDataSync');
-                showToast('Backup imported successfully!');
-              } else {
-                showToast('Invalid backup file format.');
-              }
-            } catch (err) {
-              showToast('Could not parse JSON file.');
+              const parsed = normalizeData(JSON.parse(ev.target.result));
+              state = parsed;
+              saveLocalData();
+              renderAll();
+              showModalFeedback('Imported JSON locally. Click "Push Local Data / Initialize File" if you want to overwrite GitHub.', 'success');
+              showToast('Backup imported!');
+            } catch (_) {
+              showToast('Invalid JSON file.');
             }
           };
           reader.readAsText(file);
           e.target.value = '';
         });
 
-        // Copy Share Link
-        document.getElementById('btnCopyShareLink').addEventListener('click', () => {
-          const code = encodeStateToBase64(state);
-          const baseUrl = window.location.origin + window.location.pathname;
-          copyToClipboard(`${baseUrl}#share=${code}`, 'Share link copied!');
-        });
-
-        // Copy Share Code
-        document.getElementById('btnCopyShareCode').addEventListener('click', () => {
-          const code = encodeStateToBase64(state);
-          copyToClipboard(code, 'Share code copied!');
-        });
-
-        // Load Share Code
-        document.getElementById('btnLoadShareCode').addEventListener('click', () => {
-          const raw = document.getElementById('inputShareCode').value.trim();
-          if (!raw) return;
-          const code = raw.includes('#share=') ? raw.split('#share=')[1] : raw;
-          try {
-            const decoded = decodeStateFromBase64(code);
-            if (decoded && Array.isArray(decoded.friends) && typeof decoded.logs === 'object') {
-              state = decoded;
-              saveState();
-              renderAll();
-              document.getElementById('inputShareCode').value = '';
-              closeModal('modalDataSync');
-              showToast('Loaded shared progress!');
-            } else {
-              showToast('Invalid share code.');
-            }
-          } catch (e) {
-            showToast('Invalid share code.');
-          }
-        });
-
-        // Reset Demo / Clear All with inline confirmation
-        document.getElementById('btnResetDemo').addEventListener('click', () => {
-          ui.pendingResetAction = 'demo';
-          document.getElementById('resetConfirmText').textContent = 'Restore demo friends & sample logs?';
-          document.getElementById('resetConfirmBox').classList.remove('hidden');
-        });
-
-        document.getElementById('btnClearAll').addEventListener('click', () => {
-          ui.pendingResetAction = 'clear';
-          document.getElementById('resetConfirmText').textContent = 'Delete all friends and progress?';
-          document.getElementById('resetConfirmBox').classList.remove('hidden');
-        });
-
-        document.getElementById('btnCancelReset').addEventListener('click', () => {
-          ui.pendingResetAction = null;
-          document.getElementById('resetConfirmBox').classList.add('hidden');
-        });
-
-        document.getElementById('btnConfirmReset').addEventListener('click', () => {
-          if (ui.pendingResetAction === 'demo') {
-            state = getDemoData();
-            showToast('Demo data restored');
-          } else if (ui.pendingResetAction === 'clear') {
-            state = { friends: [], logs: {} };
-            showToast('All data cleared');
-          }
-          saveState();
-          ui.pendingResetAction = null;
-          document.getElementById('resetConfirmBox').classList.add('hidden');
-          closeModal('modalDataSync');
-          renderAll();
-        });
-
-        // Generic modal close buttons & backdrop click
+        // Modal close handlers
         document.querySelectorAll('[data-close-modal]').forEach(btn => {
           btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
         });
-
-        ['modalDayDetail', 'modalManageFriends', 'modalDataSync'].forEach(id => {
-          const modal = document.getElementById(id);
-          modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal(id);
+        ['modalDayDetail', 'modalManageFriends', 'modalGitHubSync'].forEach(id => {
+          document.getElementById(id).addEventListener('click', e => {
+            if (e.target.id === id) closeModal(id);
           });
         });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') ['modalDayDetail', 'modalManageFriends', 'modalGitHubSync'].forEach(closeModal);
+        });
 
-        // Escape key closes modals
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') {
-            ['modalDayDetail', 'modalManageFriends', 'modalDataSync'].forEach(closeModal);
+        // Auto-refresh when returning to the browser tab
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && isGitHubConfigured() && pendingMutations.length === 0) {
+            pullFromGitHub({ silent: true });
           }
         });
       }
 
-      // ==================== INIT ====================
-      initTheme();
-      loadState();
-      bindEvents();
-      renderAll();
+      // ==================== INITIALIZATION ====================
+      async function init() {
+        initTheme();
+        loadGitHubConfig();
+
+        if (isGitHubConfigured()) {
+          // Load cached data first for instant paint, then pull authoritative remote state
+          loadLocalData(false);
+          bindEvents();
+          renderAll();
+          await pullFromGitHub({ silent: true });
+        } else {
+          // Local mode: seed demo friends only if storage is empty
+          loadLocalData(true);
+          bindEvents();
+          renderAll();
+        }
+      }
+
+      init();
     })();
   </script>
 </body>
