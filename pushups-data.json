@@ -1,6 +1,12 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T17:57:10.671Z",
-  "users": [],
+  "updatedAt": "2027-01-01T17:57:34.847Z",
+  "users": [
+    {
+      "id": "u_ypnczzyhby",
+      "name": "Bystrik",
+      "color": "#ef4444"
+    }
+  ],
   "completions": {}
 }
