@@ -1,2 +1,2 @@
-# 2027 pushup-challenge
+# 2027 pushups challenge
 ## v1.0
