@@ -355,9 +355,12 @@
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       margin-top: 0;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
       .stats-grid, .kpi-grid { gap: 10px; }
@@ -381,19 +384,41 @@
       padding: 14px;
       position: relative;
       overflow: hidden;
+      min-width: 0;
+      overflow-wrap: break-word;
       transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
     }
     .stat-card.clickable { cursor: pointer; }
     .stat-card.clickable:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-1px); }
 
+    .streak-member-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .streak-member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      max-width: 100%;
+    }
+
     .avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       font-weight: 800;
       flex-shrink: 0;
     }
@@ -405,11 +430,15 @@
       background: var(--surface-2);
       overflow: hidden;
     }
-    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
 
-    /* ==================== CALENDAR CARD ==================== */
+    /* ==================== CALENDAR ==================== */
     .calendar-toolbar {
-      padding: 14px 18px;
+      padding: 14px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -417,31 +446,59 @@
       justify-content: space-between;
       gap: 10px;
     }
-    @media (max-width: 640px) {
-      .calendar-toolbar { padding: 12px 10px; gap: 8px; }
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
-    .toolbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
-
-    .select-input, .text-input {
-      padding: 8px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
+    .select-input {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: var(--surface-2);
       color: var(--text);
-      font-size: 0.85rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 30px 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      outline: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 8l4 4 4-4'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      background-size: 14px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .select-input:hover { background-color: var(--surface-hover); }
+    .select-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    .text-input {
+      width: 100%;
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
       font-weight: 500;
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s;
     }
-    .select-input:focus, .text-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    .text-input { width: 100%; }
+    .text-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 
-    .calendar-body { padding: 10px 8px; width: 100%; max-width: 100%; overflow: hidden; }
-    @media (min-width: 641px) { .calendar-body { padding: 18px; } }
+    .calendar-body {
+      padding: 12px;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    @media (min-width: 641px) {
+      .calendar-body { padding: 16px; }
+    }
 
     .weekday-row {
       display: grid;
@@ -452,15 +509,13 @@
     }
     .weekday-label {
       text-align: center;
-      font-size: 10px;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-soft);
-      padding: 3px 0;
+      padding: 2px 0;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .month-grid {
@@ -470,46 +525,50 @@
       width: 100%;
     }
     @media (min-width: 641px) {
-      .weekday-row, .month-grid { gap: 8px; }
-      .weekday-row { margin-bottom: 8px; }
-      .weekday-label { font-size: 0.72rem; letter-spacing: 0.05em; padding: 4px 0; }
+      .weekday-row, .month-grid { gap: 6px; }
+      .weekday-label { font-size: 0.72rem; }
     }
 
     .day-blank {
-      min-height: 68px;
       min-width: 0;
-      max-width: 100%;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      opacity: 0.35;
+      min-height: 62px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.05);
+      pointer-events: none;
     }
-    @media (min-width: 641px) { .day-blank { min-height: 102px; border-radius: var(--radius-md); } }
+    @media (min-width: 641px) {
+      .day-blank { min-height: 82px; border-radius: 10px; }
+    }
 
     .day-cell {
-      min-height: 68px;
       min-width: 0;
-      max-width: 100%;
       width: 100%;
+      min-height: 62px;
       padding: 5px 3px;
-      border-radius: var(--radius-sm);
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-2);
+      color: var(--text);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       text-align: left;
       cursor: pointer;
-      overflow: hidden;
-      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
-      position: relative;
+      user-select: none;
+      transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
     }
-    @media (min-width: 641px) { .day-cell { min-height: 102px; padding: 9px; border-radius: var(--radius-md); } }
-    .day-cell:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
-    .day-cell:active { transform: scale(0.985); }
+    .day-cell:hover { border-color: var(--border-strong); }
+    .day-cell:active { transform: scale(0.98); }
     .day-cell.today {
       border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
-      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    @media (min-width: 641px) {
+      .day-cell {
+        min-height: 82px;
+        padding: 8px 7px;
+        border-radius: 10px;
+      }
     }
 
     .day-top {
@@ -520,16 +579,19 @@
       width: 100%;
       min-width: 0;
     }
-    .day-num { font-size: 0.78rem; font-weight: 700; line-height: 1.1; }
+    .day-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
     .day-reps {
       font-size: 0.62rem;
       font-weight: 700;
+      line-height: 1.1;
       padding: 1px 4px;
       border-radius: 5px;
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text-muted);
-      line-height: 1.2;
-      max-width: 100%;
     }
     @media (min-width: 641px) {
       .day-top { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 4px; }
@@ -1651,6 +1713,10 @@ function jsonOut(obj) {
       function getDaysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
       function getDayOfYear(y, m, d) { return Math.floor((Date.UTC(y, m, d) - Date.UTC(y, 0, 1)) / 86400000) + 1; }
       function formatDateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+      function doyToDateKey(y, doy) {
+        const dt = new Date(Date.UTC(y, 0, doy));
+        return formatDateKey(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
+      }
       function parseDateKey(k) { const [y, m, d] = k.split('-').map(Number); return { year: y, month: m - 1, day: d }; }
       function getMonStartOffset(y, m, d) { return (new Date(y, m, d).getDay() + 6) % 7; }
       function getTodayKey() { const n = new Date(); return formatDateKey(n.getFullYear(), n.getMonth(), n.getDate()); }
@@ -2218,36 +2284,47 @@ function jsonOut(obj) {
 
       function computeStats(userId, year) {
         const totalDays = getDaysInYear(year);
-        let totalReps = 0, daysDone = 0, videosCount = 0, bestStreak = 0, run = 0, lastDoy = 0;
+        let totalReps = 0, daysDone = 0, videosCount = 0, bestStreak = 0, run = 0, maxDoneDoy = 0;
         const doneSet = new Set();
 
-        for (let m = 0; m < 12; m++) {
-          const dim = getDaysInMonth(year, m);
-          for (let d = 1; d <= dim; d++) {
-            const k = formatDateKey(year, m, d);
-            const doy = getDayOfYear(year, m, d);
-            if (getVideo(k, userId)) videosCount++;
-            if (isCompleted(k, userId)) {
-              daysDone++;
-              totalReps += doy;
-              doneSet.add(doy);
-              run++;
-              if (run > bestStreak) bestStreak = run;
-              lastDoy = doy;
-            } else {
-              run = 0;
-            }
+        for (let doy = 1; doy <= totalDays; doy++) {
+          const k = doyToDateKey(year, doy);
+          if (getVideo(k, userId)) videosCount++;
+          if (isCompleted(k, userId)) {
+            daysDone++;
+            totalReps += doy;
+            doneSet.add(doy);
+            run++;
+            if (run > bestStreak) bestStreak = run;
+            maxDoneDoy = doy;
+          } else {
+            run = 0;
           }
         }
 
         let currentStreak = 0;
-        const now = new Date();
-        let anchor = lastDoy;
-        if (now.getFullYear() === year) {
-          const todayDoy = getDayOfYear(year, now.getMonth(), now.getDate());
-          anchor = doneSet.has(todayDoy) ? todayDoy : (doneSet.has(todayDoy - 1) ? todayDoy - 1 : 0);
+        if (maxDoneDoy > 0) {
+          const now = new Date();
+          const todayYear = now.getFullYear();
+          const todayDoy = getDayOfYear(todayYear, now.getMonth(), now.getDate());
+          let anchor = 0;
+
+          if (year === todayYear) {
+            if (maxDoneDoy >= todayDoy) {
+              anchor = maxDoneDoy;
+            } else if (maxDoneDoy === todayDoy - 1) {
+              anchor = todayDoy - 1;
+            }
+          } else {
+            anchor = maxDoneDoy;
+          }
+
+          let d = anchor;
+          while (d >= 1 && doneSet.has(d)) {
+            currentStreak++;
+            d--;
+          }
         }
-        while (anchor >= 1 && doneSet.has(anchor)) { currentStreak++; anchor--; }
 
         return {
           totalReps,
@@ -2373,14 +2450,87 @@ function jsonOut(obj) {
       function renderStats() {
         const sec = document.getElementById('statsSection');
         if (ui.activeTab === 'group') {
+          const totalDays = getDaysInYear(ui.year);
+          const totalPossiblePerMember = (totalDays * (totalDays + 1)) / 2;
+
           if (state.users.length === 0) {
-            sec.innerHTML = `<div class="card" style="padding:20px;text-align:center;font-size:0.85rem;color:var(--text-muted);">No friends yet. Click <strong>Friends</strong> in the header to add your group!</div>`;
+            sec.innerHTML = `
+              <div class="kpi-grid" style="margin-bottom:12px;">
+                <div class="card stat-card" style="border-left:4px solid var(--accent);">
+                  <div style="display:flex;justify-content:space-between;font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);"><span>Group Push-Ups</span><span>0%</span></div>
+                  <div class="tabular" style="font-size:1.45rem;font-weight:800;line-height:1.15;">0</div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);">of 0 combined</div>
+                  <div class="progress-track"><div class="progress-fill" style="width:0%;background:var(--accent);"></div></div>
+                </div>
+                <div class="card stat-card">
+                  <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Total Video Proofs</div>
+                  <div class="tabular" style="font-size:1.45rem;font-weight:800;line-height:1.15;color:var(--accent);">0</div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);">No members yet</div>
+                </div>
+                <div class="card stat-card">
+                  <div style="display:flex;justify-content:space-between;font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);"><span>Longest Streak</span><span>&#128293;</span></div>
+                  <div class="tabular" style="font-size:1.45rem;font-weight:800;line-height:1.15;">0 <span style="font-size:0.85rem;color:var(--text-soft);">days</span></div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);">No members yet</div>
+                </div>
+                <div class="card stat-card">
+                  <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Shortest Streak</div>
+                  <div class="tabular" style="font-size:1.45rem;font-weight:800;line-height:1.15;">0 <span style="font-size:0.85rem;color:var(--text-soft);">days</span></div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);">No members yet</div>
+                </div>
+              </div>
+              <div class="card" style="padding:20px;text-align:center;font-size:0.85rem;color:var(--text-muted);">No friends yet. Click <strong>Friends</strong> in the header to add your group!</div>`;
             return;
           }
+
           const ranked = state.users.map(u => ({ u, s: computeStats(u.id, ui.year) }))
             .sort((a, b) => b.s.totalReps - a.s.totalReps || b.s.daysDone - a.s.daysDone);
 
-          sec.innerHTML = `<div class="stats-grid">${ranked.map(({ u, s }, i) => `
+          const groupTotalReps = ranked.reduce((sum, item) => sum + item.s.totalReps, 0);
+          const combinedPossible = state.users.length * totalPossiblePerMember;
+          const groupPct = combinedPossible > 0 ? Math.round((groupTotalReps / combinedPossible) * 100) : 0;
+          const groupTotalVideos = ranked.reduce((sum, item) => sum + item.s.videosCount, 0);
+
+          const streaks = ranked.map(item => item.s.currentStreak);
+          const maxStreak = Math.max(...streaks);
+          const minStreak = Math.min(...streaks);
+          const longestMembers = ranked.filter(item => item.s.currentStreak === maxStreak).map(item => item.u);
+          const shortestMembers = ranked.filter(item => item.s.currentStreak === minStreak).map(item => item.u);
+
+          const renderMemberChips = members => `<div class="streak-member-list">${members.map(m =>
+            `<span class="streak-member-chip"><span class="dot" style="background:${m.color};"></span><span>${esc(m.name)}</span></span>`
+          ).join('')}</div>`;
+
+          sec.innerHTML = `
+            <div class="kpi-grid" style="margin-bottom:12px;">
+              <div class="card stat-card" style="border-left:4px solid var(--accent);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);">
+                  <span>Group Push-Ups</span>
+                  <span style="color:var(--accent);">${groupPct}%</span>
+                </div>
+                <div class="tabular" style="font-size:1.45rem;font-weight:800;line-height:1.15;">${groupTotalReps.toLocaleString()}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);">of ${combinedPossible.toLocaleString()} combined</div>
+                <div class="progress-track"><div class="progress-fill" style="width:${Math.max(groupPct, groupTotalReps > 0 ? 2 : 0)}%;background:var(--accent);"></div></div>
+              </div>
+              <div class="card stat-card">
+                <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Total Video Proofs</div>
+                <div class="tabular" style="font-size:1.45rem;font-weight:800;line-height:1.15;color:var(--accent);">${groupTotalVideos.toLocaleString()}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);">Across ${state.users.length} ${state.users.length === 1 ? 'member' : 'members'}</div>
+              </div>
+              <div class="card stat-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);">
+                  <span>Longest Streak</span>
+                  <span>&#128293;</span>
+                </div>
+                <div class="tabular" style="font-size:1.45rem;font-weight:800;line-height:1.15;">${maxStreak} <span style="font-size:0.85rem;color:var(--text-soft);">${maxStreak === 1 ? 'day' : 'days'}</span></div>
+                ${renderMemberChips(longestMembers)}
+              </div>
+              <div class="card stat-card">
+                <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Shortest Streak</div>
+                <div class="tabular" style="font-size:1.45rem;font-weight:800;line-height:1.15;">${minStreak} <span style="font-size:0.85rem;color:var(--text-soft);">${minStreak === 1 ? 'day' : 'days'}</span></div>
+                ${renderMemberChips(shortestMembers)}
+              </div>
+            </div>
+            <div class="stats-grid">${ranked.map(({ u, s }, i) => `
             <div class="card stat-card clickable" data-jump="${u.id}">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
                 <div style="display:flex;align-items:center;gap:9px;min-width:0;">
