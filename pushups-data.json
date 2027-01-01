@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "updatedAt": "2027-01-01T19:19:54.646Z",
+  "version": 2,
+  "updatedAt": "2027-01-01T19:40:36.201Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
@@ -22,6 +22,11 @@
     "2027-01-01": [
       "u_ypnczzyhby",
       "u_5eyle2jw5x"
+    ],
+    "2027-01-02": [
+      "u_ypnczzyhby"
     ]
-  }
+  },
+  "videos": {},
+  "siteIcon": null
 }
