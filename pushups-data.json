@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-01T21:00:50.534Z",
+  "updatedAt": "2027-01-01T21:03:22.210Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
@@ -16,6 +16,11 @@
       "id": "u_9q9lo41cwm",
       "name": "Filip",
       "color": "#10b981"
+    },
+    {
+      "id": "u_cal3i0eox",
+      "name": "Juraj tester",
+      "color": "#f59e0b"
     }
   ],
   "completions": {
