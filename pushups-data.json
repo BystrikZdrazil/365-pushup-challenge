@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-01T21:12:41.435Z",
+  "updatedAt": "2027-01-01T21:21:31.106Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
@@ -16,39 +16,19 @@
       "id": "u_9q9lo41cwm",
       "name": "Filip",
       "color": "#10b981"
-    },
-    {
-      "id": "u_cal3i0eox",
-      "name": "Juraj tester",
-      "color": "#f59e0b"
     }
   ],
   "completions": {
     "2027-01-01": [
       "u_5eyle2jw5x",
       "u_9q9lo41cwm",
-      "u_cal3i0eox",
       "u_ypnczzyhby"
     ],
     "2027-01-02": [
-      "u_ypnczzyhby",
-      "u_cal3i0eox"
+      "u_ypnczzyhby"
     ],
     "2027-01-03": [
-      "u_ypnczzyhby",
-      "u_cal3i0eox"
-    ],
-    "2027-01-05": [
-      "u_cal3i0eox"
-    ],
-    "2027-01-06": [
-      "u_cal3i0eox"
-    ],
-    "2027-01-07": [
-      "u_cal3i0eox"
-    ],
-    "2027-01-08": [
-      "u_cal3i0eox"
+      "u_ypnczzyhby"
     ]
   },
   "videos": {
