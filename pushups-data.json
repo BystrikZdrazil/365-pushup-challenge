@@ -1,11 +1,16 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T18:00:46.054Z",
+  "updatedAt": "2027-01-01T18:25:07.030Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
       "name": "Bystrik",
       "color": "#ef4444"
+    },
+    {
+      "id": "u_5eyle2jw5x",
+      "name": "Krištof",
+      "color": "#3b82f6"
     }
   ],
   "completions": {
