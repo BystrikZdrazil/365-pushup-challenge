@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T17:57:48.299Z",
+  "updatedAt": "2027-01-01T17:57:50.621Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
@@ -10,9 +10,6 @@
   ],
   "completions": {
     "2027-01-01": [
-      "u_ypnczzyhby"
-    ],
-    "2027-01-03": [
       "u_ypnczzyhby"
     ]
   }
