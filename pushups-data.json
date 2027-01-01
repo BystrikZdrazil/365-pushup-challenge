@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-01T20:14:28.035Z",
+  "updatedAt": "2027-01-01T20:39:55.860Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
@@ -31,6 +31,15 @@
       "u_ypnczzyhby"
     ]
   },
-  "videos": {},
+  "videos": {
+    "2027-01-01": {
+      "u_ypnczzyhby": {
+        "fileId": "1TYwbKHVgl09ZzUldjtc8kgPNNh7bFWUT",
+        "fileName": "Bystrik_01012027.mov",
+        "url": "https://drive.google.com/file/d/1TYwbKHVgl09ZzUldjtc8kgPNNh7bFWUT/view?usp=drivesdk",
+        "uploadedAt": "2027-01-01T20:39:55.859Z"
+      }
+    }
+  },
   "siteIcon": null
 }
