@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T17:57:34.847Z",
+  "updatedAt": "2027-01-01T17:57:40.405Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
@@ -8,5 +8,9 @@
       "color": "#ef4444"
     }
   ],
-  "completions": {}
+  "completions": {
+    "2027-01-01": [
+      "u_ypnczzyhby"
+    ]
+  }
 }
