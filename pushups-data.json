@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-02T06:35:10.362Z",
+  "updatedAt": "2027-01-02T10:43:56.033Z",
   "users": [
     {
       "id": "u_ypnczzyhby",
@@ -23,6 +23,9 @@
       "u_5eyle2jw5x",
       "u_9q9lo41cwm",
       "u_ypnczzyhby"
+    ],
+    "2027-01-02": [
+      "u_9q9lo41cwm"
     ]
   },
   "videos": {
